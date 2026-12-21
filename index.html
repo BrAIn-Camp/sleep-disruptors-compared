@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleep disruptors compared</title>
+<meta name="claude:search" content="A ranked comparison of things that disrupt or improve sleep, all converted to one unit: equivalent minutes of sleep lost or gained per night. One diverging bar chart shows low, medium and high doses of blue light, room light, caffeine, alcohol, noise, heat, stress, late eating and more running left of zero, with helpful habits running right on the same scale. A night builder adds up chosen disruptors and habits, and every figure links to its research source.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one reading column; one diverging bar chart around a zero line (lost left, gained right); evidence cards below. */
+:root {
+  color-scheme: light;
+  --bg: #f3f5f8;
+  --surface: #ffffff;
+  --ink: #171a21;
+  --ink-2: #5b6472;
+  --grid: #e6e8ec;
+  --axis: #bfc4cc;
+  --border: rgba(15, 20, 30, 0.10);
+  --link: #1b64be;
+  --wash: rgba(23, 26, 33, 0.05);
+  /* severity ramps, validated as ordinal ramps on each surface */
+  --lost-1: #f2a283; --lost-2: #dd5527; --lost-3: #93300f;
+  --gain-1: #84b9f3; --gain-2: #257de0; --gain-3: #0f4a96;
+  --font-display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --labw: 230px;
+  --tipw: 8px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0d0f13; --surface: #191919; --ink: #eceef2; --ink-2: #9aa1ad;
+    --grid: #2c2f36; --axis: #4a4e57; --border: rgba(255, 255, 255, 0.10);
+    --link: #6aabf1; --wash: rgba(255, 255, 255, 0.06);
+    --lost-1: #a5401c; --lost-2: #e76624; --lost-3: #f6b596;
+    --gain-1: #1757ac; --gain-2: #338ced; --gain-3: #9dc8f7;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d0f13; --surface: #191919; --ink: #eceef2; --ink-2: #9aa1ad;
+  --grid: #2c2f36; --axis: #4a4e57; --border: rgba(255, 255, 255, 0.10);
+  --link: #6aabf1; --wash: rgba(255, 255, 255, 0.06);
+  --lost-1: #a5401c; --lost-2: #e76624; --lost-3: #f6b596;
+  --gain-1: #1757ac; --gain-2: #338ced; --gain-3: #9dc8f7;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+}
+main { max-width: 1080px; margin: 0 auto; padding: 40px 20px 80px; display: flex; flex-direction: column; gap: 44px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; }
+h3 { font-size: 1.0625rem; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--link); text-underline-offset: 2px; }
+.prose { max-width: 68ch; display: flex; flex-direction: column; gap: 12px; }
+.prose-wide { max-width: 78ch; }
+.muted { color: var(--ink-2); }
+.small { font-size: 0.875rem; }
+section { display: flex; flex-direction: column; gap: 18px; }
+header { display: flex; flex-direction: column; gap: 16px; }
+.lede { font-size: 1.125rem; max-width: 66ch; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+
+.unit { padding: 18px 20px; display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; align-items: baseline; max-width: 820px; }
+.unit dt { font-weight: 600; white-space: nowrap; }
+.unit dd { margin: 0; color: var(--ink-2); }
+@media (max-width: 560px) { .unit { grid-template-columns: 1fr; } .unit dd { margin-bottom: 8px; } }
+
+/* filter row */
+.controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); padding: 3px; gap: 2px; }
+.seg button {
+  font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--ink-2);
+  background: transparent; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer;
+}
+.seg button:hover { background: var(--wash); color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.ctl-label { font-size: 0.875rem; color: var(--ink-2); margin-right: 8px; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 0.8125rem; color: var(--ink-2); }
+.legend span.grp { display: inline-flex; align-items: center; gap: 8px; }
+.legend i { display: inline-block; width: 14px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+
+/* chart panels */
+.panel { padding: 20px 20px 16px; display: flex; flex-direction: column; gap: 10px; }
+.panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; align-items: baseline; }
+.panel-head p { font-size: 0.8125rem; color: var(--ink-2); }
+.plotwrap { position: relative; }
+.axis, .gridlines { position: absolute; left: var(--labw); right: var(--tipw); }
+.axis { position: relative; left: 0; right: 0; margin-left: var(--labw); margin-right: var(--tipw); height: 20px; }
+.axis span { position: absolute; top: 0; transform: translateX(-50%); font-size: 0.75rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.gridlines { top: 0; bottom: 0; pointer-events: none; }
+.gridlines i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--grid); }
+.gridlines i.zero { background: var(--axis); width: 1.5px; }
+.rows { position: relative; display: flex; flex-direction: column; }
+.row {
+  position: relative; display: grid; grid-template-columns: var(--labw) 1fr; align-items: center;
+  width: 100%; min-height: 40px; padding: 5px 0; margin: 0; border: 0; border-radius: 6px;
+  background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.row:hover, .row:focus-visible { background: var(--wash); }
+.row .lab { padding: 0 12px 0 6px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.row .nm { font-size: 0.9375rem; font-weight: 500; line-height: 1.25; }
+.row .dose { font-size: 0.75rem; color: var(--ink-2); line-height: 1.3; }
+.row .track { position: relative; margin-right: var(--tipw); display: flex; flex-direction: column; gap: 2px; }
+.line { position: relative; height: 8px; }
+.single .line { height: 12px; }
+.bar { position: absolute; top: 0; bottom: 0; min-width: 0; }
+.row.lost .bar { border-radius: 4px 0 0 4px; }
+.row.gain .bar { border-radius: 0 4px 4px 0; }
+.sides { display: flex; justify-content: space-between; margin-left: var(--labw); margin-right: var(--tipw); font-size: 0.8125rem; color: var(--ink-2); }
+.grp-label { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); padding: 12px 6px 4px; }
+.grp-label:first-child { padding-top: 4px; }
+.row:hover .bar, .row:focus-visible .bar { filter: brightness(1.08); }
+.val { position: absolute; top: 50%; transform: translateY(-50%); font-size: 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); }
+.lost .k-low { background: var(--lost-1); } .lost .k-med { background: var(--lost-2); } .lost .k-high { background: var(--lost-3); }
+.gain .k-low { background: var(--gain-1); } .gain .k-med { background: var(--gain-2); } .gain .k-high { background: var(--gain-3); }
+@media (max-width: 640px) {
+  :root { --labw: 0px; }
+  .row { grid-template-columns: 1fr; gap: 4px; padding: 8px 0; }
+  .row .lab { padding: 0 6px; }
+  .panel { padding: 16px 14px 12px; }
+}
+
+/* tooltip */
+.tip {
+  position: fixed; z-index: 20; pointer-events: none; max-width: 320px;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 8px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); padding: 10px 12px; font-size: 0.8125rem; line-height: 1.4;
+  display: none;
+}
+.tip.on { display: block; }
+.tip b.t { display: block; font-weight: 600; margin-bottom: 6px; }
+.tip .tr { display: grid; grid-template-columns: 14px 44px 1fr; gap: 6px; align-items: baseline; padding: 2px 0; }
+.tip .key { height: 3px; border-radius: 2px; align-self: center; }
+.tip .tv { font-weight: 600; font-variant-numeric: tabular-nums; }
+.tip .td { color: var(--ink-2); }
+.tip .hint { margin-top: 6px; color: var(--ink-2); font-size: 0.75rem; }
+
+/* night builder */
+.builder { padding: 20px; display: flex; flex-direction: column; gap: 18px; }
+.net { display: flex; flex-wrap: wrap; gap: 8px 28px; align-items: baseline; }
+.net .big { font-family: var(--font-display); font-size: 2.25rem; font-weight: 700; line-height: 1; }
+.net .parts { color: var(--ink-2); font-size: 0.9375rem; }
+.bcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px 32px; }
+.bcol { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.bcol h3 { margin-bottom: 4px; }
+.brow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; padding: 3px 0; border-bottom: 1px solid var(--grid); }
+.brow .bn { font-size: 0.875rem; }
+.brow .seg { padding: 2px; }
+.brow .seg button { padding: 3px 8px; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+.plain { font: inherit; font-size: 0.875rem; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+/* evidence cards */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+.ev { padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; scroll-margin-top: 16px; }
+.ev.flash { outline: 2px solid var(--link); outline-offset: 2px; }
+.ev .meta { font-size: 0.8125rem; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.pill { border: 1px solid var(--axis); border-radius: 999px; padding: 0 8px; font-size: 0.75rem; font-weight: 500; color: var(--ink); white-space: nowrap; }
+.ev table { border-collapse: collapse; width: 100%; font-size: 0.8125rem; }
+.ev th { text-align: left; font-weight: 500; color: var(--ink-2); padding: 3px 8px 3px 0; border-bottom: 1px solid var(--axis); }
+.ev td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--grid); vertical-align: top; }
+.ev td.num, .ev th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; padding-left: 10px; padding-right: 0; }
+.ev td:first-child { white-space: nowrap; }
+.ev td.num { font-weight: 600; }
+.ev td .sw { display: inline-block; width: 10px; height: 8px; border-radius: 2px; margin-right: 6px; }
+.ev p.how { font-size: 0.875rem; }
+.ev ul { margin: 0; padding-left: 18px; font-size: 0.8125rem; display: flex; flex-direction: column; gap: 3px; }
+.grouphead { margin-top: 10px; }
+
+.fix { overflow-x: auto; }
+.fix table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 0.875rem; }
+.fix th { text-align: left; font-weight: 500; color: var(--ink-2); padding: 10px 14px; border-bottom: 1px solid var(--axis); }
+.fix td { padding: 10px 14px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+.fix tr:last-child td { border-bottom: 0; }
+
+ol.rules { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; max-width: 78ch; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Sleep disruptors compared</h1>
+  <p class="lede">Every disruptor and every helpful habit below is converted to one unit, so a small amount of blue light can be set directly against caffeine, noise, heat or a late meal.</p>
+  <p class="lede">The short answer on blue light: a dim or night-mode phone costs about 2 minutes of sleep. A full evening on a bright tablet costs about 16. Two coffees six hours before bed cost about 35, and a 30&nbsp;°C bedroom about 40.</p>
+  <dl class="card unit">
+    <dt>The unit</dt>
+    <dd>Equivalent minutes of sleep lost or gained per night, for an adult with a fixed 8-hour window in bed.</dd>
+    <dt>What counts</dt>
+    <dd>Every extra minute awake (falling asleep later, or waking in the night) counts as 1. Every minute of deep or REM sleep that turns into light sleep counts as ½.</dd>
+    <dt>Cancelling out</dt>
+    <dd>A habit worth +10 offsets a disruptor worth −10. Effects are treated as adding up, which is an approximation.</dd>
+  </dl>
+</header>
+
+<section aria-labelledby="h-chart">
+  <h2 id="h-chart">Which costs the most sleep</h2>
+  <div class="controls">
+    <div><span class="ctl-label" id="lvl-label">Dose or severity</span>
+      <span class="seg" role="group" aria-labelledby="lvl-label" id="lvl-seg">
+        <button type="button" data-lvl="all" aria-pressed="true">All three</button>
+        <button type="button" data-lvl="low" aria-pressed="false">Low</button>
+        <button type="button" data-lvl="med" aria-pressed="false">Medium</button>
+        <button type="button" data-lvl="high" aria-pressed="false">High</button>
+      </span>
+    </div>
+    <div class="legend" aria-label="Legend">
+      <span class="grp">Sleep lost: <span><i style="background:var(--lost-1)"></i>Low</span><span><i style="background:var(--lost-2)"></i>Medium</span><span><i style="background:var(--lost-3)"></i>High</span></span>
+      <span class="grp">Sleep gained: <span><i style="background:var(--gain-1)"></i>Low</span><span><i style="background:var(--gain-2)"></i>Medium</span><span><i style="background:var(--gain-3)"></i>High</span></span>
+    </div>
+  </div>
+  <p class="small muted">Disruptors run left of zero and habits run right, on one scale, ordered from most sleep lost to most sleep gained. Hover or focus a row for its three doses; select it to jump to the evidence and sources.</p>
+
+  <div class="card panel" id="panel-all">
+    <div class="panel-head"><h3>Disruptors and helpful habits</h3><p>Equivalent minutes of sleep per night</p></div>
+    <div class="sides" aria-hidden="true"><span>← Sleep lost</span><span>Sleep gained →</span></div>
+    <div class="axis" aria-hidden="true"></div>
+    <div class="plotwrap"><div class="gridlines" aria-hidden="true"></div><div class="rows"></div></div>
+  </div>
+  <p class="small muted prose-wide">Avoiding a disruptor is not listed as a habit, because that would count it twice: skipping the late coffee simply removes its bar. The habits shown are things you add. Fixes aimed at one disruptor, such as an eye mask or night mode, are in their own table further down.</p>
+</section>
+
+<section aria-labelledby="h-build">
+  <h2 id="h-build">Balance a night</h2>
+  <p class="prose muted">Pick a level for anything that applies. Near zero means a normal night. The starting example pairs a bright phone with a warm shower.</p>
+  <div class="card builder">
+    <div class="net" aria-live="polite">
+      <span class="big" id="net-big"></span>
+      <span id="net-word"></span>
+      <span class="parts" id="net-parts"></span>
+      <button type="button" class="plain" id="net-clear">Clear all</button>
+    </div>
+    <div class="bcols">
+      <div class="bcol" id="b-d"><h3>Disruptors</h3></div>
+      <div class="bcol" id="b-h"><h3>Helpful habits</h3></div>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-ev">
+  <h2 id="h-ev">Evidence and sources for every bar</h2>
+  <p class="prose muted">Each card gives the dose behind each level, the estimate with a plausible range, how the published results were converted, and links to the studies. Evidence is rated strong (pooled trials reporting minutes), moderate (a few trials, or trials in a narrower group) or rough (observational, or extended from nearby data).</p>
+  <h3 class="grouphead">Disruptors</h3>
+  <div class="cards" id="cards-d"></div>
+  <h3 class="grouphead">Helpful habits</h3>
+  <div class="cards" id="cards-h"></div>
+</section>
+
+<section aria-labelledby="h-fix">
+  <h2 id="h-fix">Fixes that only cancel their own disruptor</h2>
+  <p class="prose muted">These help only when the thing they block is present, so they are not plotted as stand-alone habits. At best each removes the bar it targets.</p>
+  <div class="card fix">
+    <table>
+      <thead><tr><th>Fix</th><th>Measured effect</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Phone night mode or blue filter</td><td>No measurable change in sleep onset, duration or efficiency</td><td><a href="https://doi.org/10.1016/j.sleh.2021.03.005" target="_blank" rel="noopener">Duraccio 2021</a>, <a href="https://doi.org/10.1093/braincomms/fcae173" target="_blank" rel="noopener">Höhn 2024</a></td></tr>
+        <tr><td>Blue-blocking glasses in the evening</td><td>Healthy adults: +9 min sleep and 5 min faster sleep onset, neither significant. Larger in insomnia: +28 min</td><td><a href="https://doi.org/10.3389/fneur.2025.1699303" target="_blank" rel="noopener">Luna-Rangel 2025</a>, <a href="https://doi.org/10.1016/j.jpsychires.2017.10.015" target="_blank" rel="noopener">Shechter 2018</a></td></tr>
+        <tr><td>Dim, blue-depleted lighting from early evening</td><td>+8 min sleep and +14 min REM against ordinary lighting</td><td><a href="https://doi.org/10.1093/sleep/zsaa194" target="_blank" rel="noopener">Vethe 2021</a></td></tr>
+        <tr><td>Eye mask in an ordinary bedroom</td><td>No change in sleep length or stages; slightly faster reactions next day</td><td><a href="https://doi.org/10.1093/sleep/zsac305" target="_blank" rel="noopener">Greco 2023</a></td></tr>
+        <tr><td>Earplugs and eye mask under loud noise and light</td><td>+20 min sleep (not significant) and 8 min faster sleep onset, with more REM</td><td><a href="https://doi.org/10.1186/cc8965" target="_blank" rel="noopener">Hu 2010</a></td></tr>
+        <tr><td>Phone away 30 min before bed</td><td>Poor sleepers: 12 min faster sleep onset and 18 min more sleep, by diary</td><td><a href="https://doi.org/10.1371/journal.pone.0228756" target="_blank" rel="noopener">He 2020</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section aria-labelledby="h-method">
+  <h2 id="h-method">How the conversion works</h2>
+  <ol class="rules">
+    <li><strong>Sleep time first.</strong> Where a study reports the change in total sleep time with time in bed held fixed, that number is used directly.</li>
+    <li><strong>Wake time otherwise.</strong> Where it reports only time to fall asleep and time awake in the night, the two are added. In a fixed window, a minute awake is a minute of sleep lost.</li>
+    <li><strong>Lighter sleep at half weight.</strong> Deep and REM sleep that turns into light sleep, beyond what a shorter night already explains, counts as half a minute each. This weight is a judgment call, and it matters most for alcohol and for light during sleep.</li>
+    <li><strong>Body-clock evidence.</strong> Some light studies measure only the delay in melatonin. In trials that measured both, each minute of melatonin delay cost 0.1 to 0.2 minutes of sleep at a fixed bedtime, and that ratio is applied.</li>
+    <li><strong>Gaps.</strong> Where a dose has no direct study, the nearest measured doses are scaled, and the card says so.</li>
+  </ol>
+  <div class="prose prose-wide">
+    <p><strong>Who was studied.</strong> Heat, napping and supplement figures lean on older adults; therapy figures come from people with insomnia; gaming figures from teenagers.</p>
+    <p><strong>Adding effects.</strong> Effects are added as if independent, which overstates the total when several disruptors act on the same mechanism.</p>
+    <p><strong>Fixed bedtime matters.</strong> The light figures assume you go to bed at your usual time. If bright evenings lead you to stay up later and still get up at the same hour, the loss is the later bedtime, which can be much larger than the figures here.</p>
+    <p><strong>Not measured by this unit.</strong> How rested you feel, next-day alertness, and long-term health effects such as the blood-sugar changes seen after sleeping in a lit room.</p>
+  </div>
+</section>
+
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+"use strict";
+const SRC = {
+  gardiner2023: ["Gardiner et al. 2023, Sleep Medicine Reviews (meta-analysis)", "https://doi.org/10.1016/j.smrv.2023.101764"],
+  gardiner2024: ["Gardiner et al. 2024, Sleep (dose and timing trial)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC11985402/"],
+  drake2013: ["Drake et al. 2013, J Clinical Sleep Medicine", "https://doi.org/10.5664/jcsm.3170"],
+  gardiner2025: ["Gardiner et al. 2025, Sleep Medicine Reviews (meta-analysis)", "https://doi.org/10.1016/j.smrv.2024.102030"],
+  pietila2018: ["Pietilä et al. 2018, JMIR Mental Health", "https://mental.jmir.org/2018/1/e23"],
+  spadola2019: ["Spadola et al. 2019, Sleep", "https://academic.oup.com/sleep/article/42/11/zsz136/5535848"],
+  iao2022: ["Iao et al. 2022, British J Nutrition", "https://doi.org/10.1017/S0007114521003597"],
+  duan2021: ["Duan et al. 2021, Nature and Science of Sleep", "https://doi.org/10.2147/NSS.S301113"],
+  afaghi2007: ["Afaghi et al. 2007, American J Clinical Nutrition", "https://doi.org/10.1093/ajcn/85.2.426"],
+  stonge2016: ["St-Onge et al. 2016, J Clinical Sleep Medicine", "https://doi.org/10.5664/jcsm.5384"],
+  kinsey2015: ["Kinsey & Ormsbee 2015, Nutrients (review)", "https://doi.org/10.3390/nu7042648"],
+  zhang2006: ["Zhang et al. 2006, American J Epidemiology", "https://doi.org/10.1093/aje/kwj231"],
+  ferracioli2013: ["Ferracioli-Oda et al. 2013, PLoS One (meta-analysis)", "https://doi.org/10.1371/journal.pone.0063773"],
+  cruz2024: ["Cruz-Sanabria et al. 2024, J Pineal Research (dose-response meta-analysis)", "https://doi.org/10.1111/jpi.12985"],
+  mah2021: ["Mah & Pitre 2021, BMC Complementary Medicine and Therapies (meta-analysis)", "https://doi.org/10.1186/s12906-021-03297-z"],
+  brown2022: ["Brown et al. 2022, PLoS Biology (consensus light recommendations)", "https://doi.org/10.1371/journal.pbio.3001571"],
+  miller2018: ["Miller & Kinzey 2018, US Department of Energy (home light measurements)", "https://www.energy.gov/sites/prod/files/2018/07/f53/Home%20Nighttime%20Light%20Exposures.pdf"],
+  chang2015: ["Chang et al. 2015, PNAS", "https://doi.org/10.1073/pnas.1418490112"],
+  schollhorn2023: ["Schöllhorn et al. 2023, Communications Biology", "https://doi.org/10.1038/s42003-023-04598-4"],
+  hohn2024: ["Höhn et al. 2024, Brain Communications", "https://doi.org/10.1093/braincomms/fcae173"],
+  heath2014: ["Heath et al. 2014, Chronobiology International", "https://doi.org/10.3109/07420528.2013.872121"],
+  duraccio2021: ["Duraccio et al. 2021, Sleep Health", "https://doi.org/10.1016/j.sleh.2021.03.005"],
+  hartstein2024: ["Hartstein et al. 2024, Sleep Health (National Sleep Foundation consensus)", "https://doi.org/10.1016/j.sleh.2024.05.001"],
+  bauducco2024: ["Bauducco et al. 2024, Sleep Medicine Reviews", "https://doi.org/10.1016/j.smrv.2024.101933"],
+  bauduccoPress: ["Sleep Review 2024, summary of Bauducco et al. with the 10-minute figure", "https://sleepreviewmag.com/sleep-health/parameters/quality/blue-light-devices-not-sleep-stealer-we-thought/"],
+  phillips2019: ["Phillips et al. 2019, PNAS", "https://doi.org/10.1073/pnas.1901824116"],
+  gooley2011: ["Gooley et al. 2011, J Clinical Endocrinology & Metabolism", "https://doi.org/10.1210/jc.2010-2098"],
+  burgess2014: ["Burgess & Molina 2014, Photochemistry and Photobiology", "https://doi.org/10.1111/php.12241"],
+  vethe2021: ["Vethe et al. 2021, Sleep", "https://doi.org/10.1093/sleep/zsaa194"],
+  lu2026: ["Lu et al. 2025, Behavioral Sleep Medicine", "https://doi.org/10.1080/15402002.2025.2586789"],
+  stebelova2020: ["Stebelová et al. 2020, Int J Molecular Sciences", "https://doi.org/10.3390/ijms21207736"],
+  cho2018: ["Cho et al. 2018, Psychiatry Investigation", "https://doi.org/10.30773/pi.2018.03.17"],
+  mason2022: ["Mason et al. 2022, PNAS", "https://doi.org/10.1073/pnas.2113290119"],
+  bierman2011: ["Bierman et al. 2011, J Biomedical Optics (eyelid transmission)", "https://doi.org/10.1117/1.3593151"],
+  boubekri2020: ["Boubekri et al. 2020, Int J Environmental Research and Public Health", "https://doi.org/10.3390/ijerph17093219"],
+  boubekri2014: ["Boubekri et al. 2014, J Clinical Sleep Medicine", "https://doi.org/10.5664/jcsm.3780"],
+  chambe2023: ["Chambe et al. 2023, J Sleep Research (meta-analysis)", "https://doi.org/10.1111/jsr.13895"],
+  burns2021: ["Burns et al. 2021, J Affective Disorders", "https://doi.org/10.1016/j.jad.2021.08.056"],
+  tekulve2019: ["Te Kulve et al. 2019, Scientific Reports", "https://doi.org/10.1038/s41598-019-52352-w"],
+  basner2018: ["Basner & McGuire 2018, Int J Environmental Research and Public Health (WHO review)", "https://doi.org/10.3390/ijerph15030519"],
+  smith2020: ["Smith et al. 2020, Sleep", "https://doi.org/10.1093/sleep/zsaa046"],
+  thiesse2018: ["Thiesse et al. 2018, Environment International", "https://doi.org/10.1016/j.envint.2018.05.036"],
+  roosli2019: ["Röösli et al. 2019, Int J Environmental Research and Public Health", "https://doi.org/10.3390/ijerph16203790"],
+  huang2015: ["Huang et al. 2015, Critical Care", "https://doi.org/10.1186/s13054-015-0842-8"],
+  hu2010: ["Hu et al. 2010, Critical Care", "https://doi.org/10.1186/cc8965"],
+  beninati1999: ["Beninati et al. 1999, Mayo Clinic Proceedings", "https://doi.org/10.4065/74.10.955"],
+  minor2022: ["Minor et al. 2022, One Earth", "https://doi.org/10.1016/j.oneear.2022.04.008"],
+  baniassadi2023: ["Baniassadi et al. 2023, Science of the Total Environment", "https://doi.org/10.1016/j.scitotenv.2023.165623"],
+  yan2022: ["Yan et al. 2022, Indoor Air", "https://doi.org/10.1111/ina.13159"],
+  caballero2025: ["Caballero-Gomez et al. 2025, Int J Environmental Research and Public Health", "https://doi.org/10.3390/ijerph22091391"],
+  kang2024: ["Kang et al. 2024, Building and Environment", "https://doi.org/10.1016/j.buildenv.2023.111118"],
+  xu2021: ["Xu et al. 2021, Indoor Air", "https://doi.org/10.1111/ina.12748"],
+  yap2020: ["Yap et al. 2020, Sleep", "https://doi.org/10.1093/sleep/zsz250"],
+  slavish2021: ["Slavish et al. 2021, Annals of Behavioral Medicine", "https://doi.org/10.1093/abm/kaaa053"],
+  beck2022: ["Beck et al. 2022, Cerebral Cortex", "https://doi.org/10.1093/cercor/bhac055"],
+  akerstedt2007: ["Åkerstedt et al. 2007, Biological Psychology", "https://doi.org/10.1016/j.biopsycho.2007.07.010"],
+  halson2022: ["Halson et al. 2022, Sports Medicine Open", "https://doi.org/10.1186/s40798-022-00470-7"],
+  taylor2008: ["Taylor et al. 2008, Sleep and Biological Rhythms", "https://doi.org/10.1111/j.1479-8425.2008.00356.x"],
+  stutz2019: ["Stutz et al. 2019, Sports Medicine (meta-analysis)", "https://doi.org/10.1007/s40279-018-1015-0"],
+  frimpong2021: ["Frimpong et al. 2021, Sleep Medicine Reviews (meta-analysis)", "https://doi.org/10.1016/j.smrv.2021.101535"],
+  oda2014: ["Oda & Shirakawa 2014, European J Applied Physiology", "https://doi.org/10.1007/s00421-014-2873-2"],
+  leota2025: ["Leota et al. 2025, Nature Communications", "https://doi.org/10.1038/s41467-025-58271-x"],
+  boukhris2026: ["Boukhris et al. 2025, J Sleep Research", "https://doi.org/10.1111/jsr.70120"],
+  monk2001: ["Monk et al. 2001, Sleep", "https://doi.org/10.1093/sleep/24.6.680"],
+  jakubowski2017: ["Jakubowski et al. 2017, Behavioral Sleep Medicine", "https://doi.org/10.1080/15402002.2015.1126595"],
+  werth1996: ["Werth et al. 1996, American J Physiology", "https://doi.org/10.1152/ajpregu.1996.271.3.R501"],
+  weaver2010: ["Weaver et al. 2010, J Clinical Sleep Medicine", "https://doi.org/10.5664/jcsm.27769"],
+  king2013: ["King et al. 2013, J Sleep Research", "https://doi.org/10.1111/j.1365-2869.2012.01060.x"],
+  combertaldi2021: ["Combertaldi et al. 2021, Sleep Medicine", "https://doi.org/10.1016/j.sleep.2021.09.009"],
+  he2020: ["He et al. 2020, PLoS One", "https://doi.org/10.1371/journal.pone.0228756"],
+  xie2021: ["Xie et al. 2021, Frontiers in Psychiatry (meta-analysis)", "https://doi.org/10.3389/fpsyt.2021.664499"],
+  kredlow2015: ["Kredlow et al. 2015, J Behavioral Medicine (meta-analysis)", "https://doi.org/10.1007/s10865-015-9617-6"],
+  trauer2015: ["Trauer et al. 2015, Annals of Internal Medicine (meta-analysis)", "https://doi.org/10.7326/M14-2841"],
+  edinger2021: ["Edinger et al. 2021, J Clinical Sleep Medicine (AASM systematic review)", "https://doi.org/10.5664/jcsm.8988"],
+  scullin2018: ["Scullin et al. 2018, J Experimental Psychology: General", "https://doi.org/10.1037/xge0000374"],
+  ong2014: ["Ong et al. 2014, Sleep", "https://doi.org/10.5665/sleep.4010"],
+  haghayegh2019: ["Haghayegh et al. 2019, Sleep Medicine Reviews (meta-analysis)", "https://doi.org/10.1016/j.smrv.2019.04.008"],
+  bathPress: ["ScienceDaily 2019, authors' summary with the 10-minute figure", "https://www.sciencedaily.com/releases/2019/07/190719173554.htm"],
+  messineo2017: ["Messineo et al. 2017, Frontiers in Neurology", "https://doi.org/10.3389/fneur.2017.00718"],
+  riedy2021: ["Riedy et al. 2021, Sleep Medicine Reviews (systematic review)", "https://doi.org/10.1016/j.smrv.2020.101385"],
+  herberger2024: ["Herberger et al. 2024, Scientific Reports", "https://doi.org/10.1038/s41598-024-53839-x"]
+};
+
+/* m = central estimate in sleep-equivalent minutes; r = plausible range. kind d = lost, h = gained. */
+const FACTORS = [
+  { id: "caffeine", kind: "d", name: "Caffeine", group: "Food, drink and drugs", ev: "Strong",
+    levels: [
+      { k: "low", dose: "100 mg (one coffee), about 8 h before bed", m: 10, r: [0, 20] },
+      { k: "med", dose: "200 mg (two coffees or an energy drink), about 6 h before bed", m: 35, r: [15, 55] },
+      { k: "high", dose: "400 mg within 4 h of bed", m: 60, r: [50, 73] } ],
+    how: "Across 24 controlled studies caffeine cut sleep by 45 min on average. The loss grows about 0.16 min per mg and shrinks about 3 min for each hour between the dose and bedtime (Gardiner 2023); that model gives 13, 35 and 73 min for the three levels. A later crossover trial found no detectable loss from 100 mg and 51 min from 400 mg taken 4 h before bed, and Drake 2013 found 66 to 72 min from 400 mg at 0 to 6 h. The low and high figures sit between the model and the trials.",
+    src: ["gardiner2023", "gardiner2024", "drake2013"] },
+  { id: "heat", kind: "d", name: "Bedroom too warm", group: "Bedroom", ev: "Moderate",
+    levels: [
+      { k: "low", dose: "25–26 °C", m: 8, r: [0, 19] },
+      { k: "med", dose: "27–29 °C", m: 18, r: [10, 26] },
+      { k: "high", dose: "30 °C or more", m: 40, r: [26, 60] } ],
+    how: "Most indoor data come from older adults. Sleep falls roughly 5 to 7.5 min per °C above the comfort range: 23 min per 5 °C (Caballero-Gomez 2025) and 60 min between 22 and 30 °C (Baniassadi 2023). In a lab, 30 °C against 27 °C cost 26 min (Yan 2022). Across 47,000 wearable users, nights above 30 °C outdoors cost 14 min, many of them with cooling indoors (Minor 2022).",
+    src: ["baniassadi2023", "yan2022", "caballero2025", "minor2022"] },
+  { id: "noise", kind: "d", name: "Night-time noise", group: "Bedroom", ev: "Moderate",
+    levels: [
+      { k: "low", dose: "Quiet street: events of 35–45 dB indoors", m: 6, r: [0, 13] },
+      { k: "med", dose: "Urban traffic: events of 45–55 dB", m: 12, r: [5, 19] },
+      { k: "high", dose: "Events of 60+ dB: aircraft, trains, a snoring partner", m: 35, r: [0, 65] } ],
+    how: "Each noise event adds about a 0.7% chance of waking at 40 dB and 7% at 60 dB (Basner & McGuire 2018). Low: 32 dB wind-turbine noise cut REM by 11 min, counted at half weight, with no significant change in sleep time (Smith 2020). Medium: 45 dB traffic added 8 min to falling asleep (Thiesse 2018), and sleep efficiency falls about 1 point per 10 dB outdoors (Röösli 2019). High: about 19 min above 55 dB outdoors (Frei 2014, tabulated in Basner & McGuire 2018), 65 min under recorded intensive-care noise with light on (Huang 2015) although a near-identical trial found none (Hu 2010), and 62 min for partners of loud snorers (Beninati 1999). The high figure is the average of those and is the least certain of the three.",
+    src: ["basner2018", "smith2020", "thiesse2018", "roosli2019", "huang2015", "hu2010", "beninati1999"] },
+  { id: "alcohol", kind: "d", name: "Alcohol before bed", group: "Food, drink and drugs", ev: "Moderate",
+    levels: [
+      { k: "low", dose: "1 drink (about 0.2 g/kg)", m: 4, r: [0, 8] },
+      { k: "med", dose: "2–3 drinks (about 0.5 g/kg)", m: 18, r: [8, 28] },
+      { k: "high", dose: "5 or more drinks (about 1 g/kg)", m: 35, r: [20, 50] } ],
+    how: "REM sleep falls about 40 min for each g/kg of alcohol (Gardiner 2025), counted here at half weight. Total sleep time falls by a non-significant 10 min on average, and by 13 to 28 min in most high-dose studies. One drink barely changes sleep length, though overnight heart-rate recovery is already 9 points worse (Pietilä 2018). The REM effect is solid; the sleep-time part is not statistically firm.",
+    src: ["gardiner2025", "pietila2018"] },
+  { id: "naps", kind: "d", name: "Daytime naps", group: "Mind and routine", ev: "Rough",
+    levels: [
+      { k: "low", dose: "Up to 30 min, early afternoon", m: 0, r: [0, 8] },
+      { k: "med", dose: "60–90 min in the afternoon", m: 20, r: [0, 48] },
+      { k: "high", dose: "Long nap after 5 pm", m: 30, r: [15, 45] } ],
+    how: "This counts night sleep only; the nap itself adds daytime sleep, so the 24-hour total may not fall. A 25-min nap opportunity left night sleep unchanged (Boukhris 2025). Hour-long naps went with 23 min less night sleep in adolescents (Jakubowski 2017) and 48 min in adults over 74 (Monk 2001). Evening naps lengthen the time to fall asleep and cut deep sleep (Werth 1996), but no study reports minutes, so the high level is extended from the afternoon data.",
+    src: ["boukhris2026", "jakubowski2017", "monk2001", "werth1996"] },
+  { id: "stress", kind: "d", name: "Stress and bedtime worry", group: "Mind and routine", ev: "Moderate",
+    levels: [
+      { k: "low", dose: "An ordinary stressful day", m: 8, r: [3, 14] },
+      { k: "med", dose: "Acute stressor, such as a presentation or exam tomorrow", m: 15, r: [8, 20] },
+      { k: "high", dose: "High-worry night with rumination at bedtime", m: 28, r: [20, 35] } ],
+    how: "Each extra point of evening stress on a 10-point scale cost 3 min of sleep (Yap 2020), and days with a stressor cost 14 min by actigraphy (Slavish 2021). A lab stress test added 7 min to falling asleep and removed 4.5 min of deep sleep within a 90-min nap (Beck 2022). On high-worry nights at home, sleep efficiency fell 4.2 points, about 20 min, and deep sleep arrived 16 min later (Åkerstedt 2007).",
+    src: ["yap2020", "slavish2021", "beck2022", "akerstedt2007"] },
+  { id: "content", kind: "d", name: "Gaming or scrolling in bed", group: "Mind and routine", ev: "Rough",
+    levels: [
+      { k: "low", dose: "30 min of passive scrolling or TV", m: 0, r: [0, 3] },
+      { k: "med", dose: "50 min of an intense video game just before bed", m: 8, r: [4, 12] },
+      { k: "high", dose: "2.5 h of gaming or scrolling", m: 27, r: [15, 39] } ],
+    how: "The effect of the content itself, apart from screen light. Thirty minutes of social media with light held constant did not change measured sleep (Combertaldi 2021). A 50-min violent game added 4.5 min to falling asleep (Weaver 2010), and 150 min instead of 50 cut sleep by 27 min (King 2013). Both gaming studies were of teenage boys. Poor sleepers who put the phone away 30 min before bed fell asleep 12 min sooner (He 2020).",
+    src: ["combertaldi2021", "weaver2010", "king2013", "he2020"] },
+  { id: "lightsleep", kind: "d", name: "Light in the bedroom during sleep", group: "Light", ev: "Moderate",
+    levels: [
+      { k: "low", dose: "Indicator LEDs or a charger light: under 1 lux at the pillow", m: 1, r: [0, 2] },
+      { k: "med", dose: "Night light, hall light or streetlight leak: 5–10 lux", m: 13, r: [5, 15] },
+      { k: "high", dose: "Room light or TV left on: about 100 lux", m: 25, r: [19, 29] } ],
+    how: "Sleeping under 5 and 10 lux cut sleep by 13 and 14 min (Cho 2018; the lit night always came second). Under 100 lux, about 39 min of deep and REM sleep became light sleep, counted at half weight, with a non-significant 12 min drop in sleep time (Mason 2022). Nothing has tested indicator-LED levels directly. One lux all night raised movement but not time awake (Stebelová 2020), and closed eyelids pass roughly 1% of blue and green light (Bierman 2011), so the low estimate is close to zero. The consensus limit for a sleep environment is 1 melanopic lux (Brown 2022).",
+    src: ["cho2018", "mason2022", "stebelova2020", "bierman2011", "brown2022"] },
+  { id: "lateexercise", kind: "d", name: "Hard exercise late in the evening", group: "Mind and routine", ev: "Rough",
+    levels: [
+      { k: "low", dose: "Moderate workout ending 2–4 h before bed", m: 0, r: [0, 3] },
+      { k: "med", dose: "Hard workout ending about 2 h before bed", m: 10, r: [0, 21] },
+      { k: "high", dose: "All-out session ending within 1 h of bed", m: 25, r: [14, 31] } ],
+    how: "Meta-analyses find no harm from evening exercise that is moderate or ends 2 h or more before bed (Stutz 2019), apart from about 10 min less REM after high-intensity sessions (Frimpong 2021). High-intensity exercise ending shortly before bed added 14 min to falling asleep (Oda 2014). In 4 million nights of wearable data, high-strain exercise ending 2 h before usual sleep went with 21 min less sleep and maximal strain with 31 min (Leota 2025, observational, summed from its step-by-step contrasts).",
+    src: ["stutz2019", "frimpong2021", "oda2014", "leota2025"] },
+  { id: "roomlight", kind: "d", name: "Evening room lighting (all colours)", group: "Light", ev: "Rough",
+    levels: [
+      { k: "low", dose: "Dim warm lamps: about 10 lux at the eye", m: 3, r: [0, 6] },
+      { k: "med", dose: "Typical living-room lighting: 30–65 lux", m: 12, r: [5, 18] },
+      { k: "high", dose: "Bright overhead or kitchen lighting until bedtime: 150–200+ lux", m: 22, r: [13, 30] } ],
+    how: "Room light delays the evening melatonin rise by 22 min at 10 lux, 77 min at 30 lux and 109 min at 50 lux (Phillips 2019), and by about 94 min under ordinary room light of up to 200 lux (Gooley 2011). In studies that measured both, each minute of melatonin delay cost 0.1 to 0.2 min of sleep at a fixed bedtime (Chang 2015, Burgess 2014). Measured directly: ordinary against blue-depleted evening lighting cost 8 min of sleep and 14 min of REM (Vethe 2021), and cool-white LED lighting added 11 min to falling asleep (Lu 2025). Typical home levels are from Miller & Kinzey 2018.",
+    src: ["phillips2019", "gooley2011", "burgess2014", "chang2015", "vethe2021", "lu2026", "miller2018"] },
+  { id: "nicotine", kind: "d", name: "Nicotine", group: "Food, drink and drugs", ev: "Rough",
+    levels: [
+      { k: "low", dose: "One cigarette or vape in the evening", m: 6, r: [1, 11] },
+      { k: "med", dose: "Regular use within 4 h of bed", m: 13, r: [0, 28] },
+      { k: "high", dose: "Pack-a-day smoker", m: 20, r: [10, 28] } ],
+    how: "Evening nicotine went with 6 more minutes awake in the night and a non-significant 13 min less sleep across 5,164 actigraphy nights (Spadola 2019). Current smokers sleep 14 min less and take 5 min longer to fall asleep than people who never smoked, with 14% less deep sleep (Zhang 2006). All of this is observational, and no trial has compared doses.",
+    src: ["spadola2019", "zhang2006"] },
+  { id: "air", kind: "d", name: "Stuffy bedroom air", group: "Bedroom", ev: "Moderate",
+    levels: [
+      { k: "low", dose: "About 1,000 ppm CO2 (door closed, one sleeper)", m: 5, r: [0, 9] },
+      { k: "med", dose: "About 1,300 ppm CO2", m: 10, r: [5, 14] },
+      { k: "high", dose: "2,500–3,000 ppm CO2 (sealed room, two sleepers)", m: 20, r: [10, 30] } ],
+    how: "Against 750 ppm, ventilation giving 1,000 and 1,300 ppm added 5 and 8 min awake, and 1,300 ppm cut deep sleep by 7 min (Kang 2024). At 3,000 ppm the time to fall asleep rose and deep sleep fell in step with CO2, but without published minutes (Xu 2021), so the high level extends the Kang trend.",
+    src: ["kang2024", "xu2021"] },
+  { id: "irregular", kind: "d", name: "Irregular sleep schedule", group: "Mind and routine", ev: "Rough",
+    levels: [
+      { k: "low", dose: "Bed and wake times vary by about 30 min", m: 3, r: [0, 6] },
+      { k: "med", dose: "They vary by about 1 h from night to night", m: 12, r: [5, 15] },
+      { k: "high", dose: "Weekend shift of 2–3 h", m: 18, r: [8, 25] } ],
+    how: "Athletes whose bedtime varied by 75 min rather than 27 min had 2.7 points lower sleep efficiency, about 13 min, despite equal time asleep (Halson 2022). Sleeping in by 3 h at the weekend delayed the body clock by 42 min and added 8 min to falling asleep on Sunday night (Taylor 2008). The low level is interpolated and the high level extends the Halson gradient.",
+    src: ["halson2022", "taylor2008"] },
+  { id: "screens", kind: "d", name: "Blue light from screens before bed", group: "Light", ev: "Moderate",
+    levels: [
+      { k: "low", dose: "Phone on night mode or low brightness: under 10 melanopic lux at the eye", m: 2, r: [0, 5] },
+      { k: "med", dose: "Bright phone or tablet for 1–2 h: 10–60 melanopic lux", m: 8, r: [0, 13] },
+      { k: "high", dose: "Tablet or laptop at full brightness for 3–4 h: 30–100+ melanopic lux", m: 16, r: [10, 22] } ],
+    how: "The upper anchor is Chang 2015: an e-reader at 31 melanopic lux for 4 h on five evenings delayed sleep onset by 10 min and cut REM by 12 min, which is 16 with REM at half weight. Time to fall asleep rises about 3 to 6 min for each tenfold increase in melanopic light (Chang 2015, Schöllhorn 2023), which puts a screen under 10 lux at 2 to 4 min. Trials of night mode, filters and dim screens found no measurable change (Heath 2014, Duraccio 2021, Höhn 2024). A review of 11 studies put the largest delay at about 10 min (Bauducco 2024, figure as reported by its authors), and an expert panel could not agree that screen light impairs adult sleep at all (Hartstein 2024). The consensus evening limit is 10 melanopic lux (Brown 2022).",
+    src: ["chang2015", "schollhorn2023", "hohn2024", "heath2014", "duraccio2021", "bauducco2024", "bauduccoPress", "hartstein2024", "brown2022"] },
+  { id: "eating", kind: "d", name: "Eating before bed", group: "Food, drink and drugs", ev: "Rough",
+    levels: [
+      { k: "low", dose: "Small snack (about 150 kcal)", m: 0, r: [0, 3] },
+      { k: "med", dose: "Normal dinner within 1 h of bed", m: 5, r: [0, 13] },
+      { k: "high", dose: "Large, high-fat or sugary meal within 1–2 h of bed", m: 15, r: [5, 25] } ],
+    how: "The evidence is mixed. The only adult lab trial of dinner 1 h against 5 h before bed found no change in sleep stages (Duan 2021), and small snacks appear harmless (Kinsey & Ormsbee 2015). The same meal eaten 1 h rather than 4 h before bed added 6 min to falling asleep (Afaghi 2007). A day of self-chosen food higher in saturated fat and sugar added 12 min to falling asleep and cut deep sleep (St-Onge 2016), and eating within an hour of bed went with 13 more minutes awake among men in a US time-use survey (Iao 2022). The high level combines the last two and is the weakest estimate on this page.",
+    src: ["duan2021", "afaghi2007", "stonge2016", "iao2022", "kinsey2015"] },
+
+  { id: "cbti", kind: "h", name: "CBT-I techniques (if you have insomnia)", group: "Mind and routine", ev: "Strong",
+    levels: [
+      { k: "low", dose: "Sleep-hygiene education only", m: 8, r: [0, 16] },
+      { k: "med", dose: "One technique: sleep restriction or stimulus control", m: 18, r: [10, 29] },
+      { k: "high", dose: "Full course of cognitive behavioural therapy for insomnia", m: 38, r: [32, 45] } ],
+    how: "For people with insomnia; good sleepers have less to gain. A full course cut the time to fall asleep by 19 min and time awake in the night by 26 min (Trauer 2015); the AASM review found 13 and 19 min (Edinger 2021). Sleep restriction alone gave 6 and 12 min. Sleep-hygiene education alone gave a non-significant 16 min in one trial. Time asleep hardly changes; the gain is less time lying awake.",
+    src: ["trauer2015", "edinger2021"] },
+  { id: "daylight", kind: "h", name: "Bright daylight during the day", group: "Light", ev: "Rough",
+    levels: [
+      { k: "low", dose: "30 min outdoors in the morning", m: 5, r: [2, 10] },
+      { k: "med", dose: "1–2 h of daylight, or a desk by a window", m: 15, r: [5, 25] },
+      { k: "high", dose: "Daylit workplace all day plus time outdoors", m: 30, r: [11, 46] } ],
+    how: "Office workers slept 37 min longer in a daylit office than with blinds drawn (Boubekri 2020, funded by the glass maker) and 46 min longer with windows than without (Boubekri 2014, not randomised). Bright light therapy cut time awake in the night by 11 min in people with insomnia (Chambe 2023). Each daily hour outdoors lowers the odds of insomnia symptoms by 3 to 6% (Burns 2021). A bright day also blunts evening light: melatonin suppression fell from 34% to 22% (Te Kulve 2019). The high level is discounted from the two office studies, and the lower levels are scaled down from it.",
+    src: ["boubekri2020", "boubekri2014", "chambe2023", "burns2021", "tekulve2019"] },
+  { id: "winddown", kind: "h", name: "Wind-down practice", group: "Mind and routine", ev: "Rough",
+    levels: [
+      { k: "low", dose: "5 min writing tomorrow's to-do list", m: 6, r: [0, 9] },
+      { k: "med", dose: "20–30 min of relaxation or muscle relaxation nightly", m: 12, r: [1, 23] },
+      { k: "high", dose: "8-week mindfulness or relaxation course (insomnia)", m: 20, r: [0, 43] } ],
+    how: "Writing a to-do list cut the time to fall asleep by 9 min against writing about finished tasks (Scullin 2018); with no plain control, it is counted at two thirds. Relaxation training in insomnia cut time to fall asleep by 7 min, plus a non-significant 16 min less time awake (Edinger 2021). Mindfulness courses cut total time awake by 14 min in one trial in that review and 43 min in another (Ong 2014).",
+    src: ["scullin2018", "edinger2021", "ong2014"] },
+  { id: "magnesium", kind: "h", name: "Magnesium supplement", group: "Food, drink and drugs", ev: "Rough",
+    levels: [ { k: "med", dose: "320–730 mg a day, older adults with insomnia", m: 16, r: [0, 27] } ],
+    how: "Two small trials with 55 people in total: 17 min faster to fall asleep, and 16 min more sleep that was not statistically significant (Mah & Pitre 2021). The review rates the evidence low to very low.",
+    src: ["mah2021"] },
+  { id: "exercise", kind: "h", name: "Regular exercise", group: "Mind and routine", ev: "Moderate",
+    levels: [
+      { k: "low", dose: "One moderate workout that day", m: 5, r: [0, 10] },
+      { k: "med", dose: "About 150 min a week, kept up", m: 9, r: [3, 15] },
+      { k: "high", dose: "Regular training for months, in a poor sleeper", m: 15, r: [5, 25] } ],
+    how: "Exercise programmes of two months or more raised measured sleep efficiency by 1.2 points, about 6 min; changes in time to fall asleep and time awake were small and not significant (Xie 2021). A workout adds about 1.3 points of deep sleep that night, 6 min at half weight (Stutz 2019). Pooled benefits for sleep time and efficiency are small, and larger for how well people rate their sleep (Kredlow 2015), which this unit does not capture.",
+    src: ["xie2021", "stutz2019", "kredlow2015"] },
+  { id: "melatonin", kind: "h", name: "Melatonin", group: "Food, drink and drugs", ev: "Moderate",
+    levels: [
+      { k: "low", dose: "0.5–1 mg", m: 5, r: [0, 8] },
+      { k: "med", dose: "2–4 mg", m: 8, r: [2, 15] },
+      { k: "high", dose: "4 mg about 3 h before bed, with delayed sleep timing or insomnia", m: 12, r: [6, 21] } ],
+    how: "Across 19 trials in people with sleep disorders, melatonin cut the time to fall asleep by 7 min and added 8 min of sleep. With objective measures only, it was 5.5 min faster with no added sleep (Ferracioli-Oda 2013). Effects grow with dose up to about 4 mg and with earlier timing (Cruz-Sanabria 2024); the low level is scaled from that trend.",
+    src: ["ferracioli2013", "cruz2024"] },
+  { id: "bath", kind: "h", name: "Warm bath or shower", group: "Bedroom", ev: "Moderate",
+    levels: [ { k: "med", dose: "10 min at 40–42.5 °C, 1–2 h before bed", m: 10, r: [5, 12] } ],
+    how: "A meta-analysis of 13 trials found faster sleep onset and higher sleep efficiency (Haghayegh 2019). Its authors put the gain at about 10 min faster to fall asleep; that figure comes from their press summary, since the abstract gives no pooled number.",
+    src: ["haghayegh2019", "bathPress"] },
+  { id: "whitenoise", kind: "h", name: "Steady background sound", group: "Bedroom", ev: "Rough",
+    levels: [ { k: "med", dose: "Broadband sound at about 46 dB in a noisy setting", m: 7, r: [0, 10] } ],
+    how: "Cut the time to reach stable sleep by 7 min in a trial designed to mimic a restless night; sleep time and efficiency did not change (Messineo 2017). A review of 38 studies rated the evidence very low, with some studies finding it disruptive (Riedy 2021).",
+    src: ["messineo2017", "riedy2021"] },
+  { id: "coolmat", kind: "h", name: "Heat-absorbing mattress", group: "Bedroom", ev: "Moderate",
+    levels: [ { k: "med", dose: "High-heat-capacity mattress surface", m: 4, r: [0, 8] } ],
+    how: "Added 7.5 min of deep sleep per night, counted at half weight, with no change in total sleep time (Herberger 2024).",
+    src: ["herberger2024"] }
+];
+
+const LOSTMAX = 70, GAINMAX = 48, SPAN = LOSTMAX + GAINMAX;
+const X = v => (v + LOSTMAX) / SPAN * 100; /* signed minutes to % across the plot */
+const GRID = [-70, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40], TICKS = [-60, -40, -20, 0, 20, 40];
+const LNAME = { low: "Low", med: "Medium", high: "High" };
+const byId = Object.fromEntries(FACTORS.map(f => [f.id, f]));
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const fmt = (f, m) => m === 0 ? "0" : (f.kind === "d" ? "\u2212" : "+") + m;
+const pick = (f, lvl) => f.levels.find(l => l.k === lvl) || f.levels[f.levels.length - 1];
+const levelLabel = (f, l) => f.levels.length === 1 ? "Typical" : LNAME[l.k];
+
+let level = "all";
+let night = { screens: "med", bath: "med" };
+
+/* ---------- chart ---------- */
+function drawAxes() {
+  const p = document.getElementById("panel-all"), ax = p.querySelector(".axis"), gl = p.querySelector(".gridlines");
+  TICKS.forEach(t => { const s = el("span", null, t === 0 ? "0" : (t < 0 ? "\u2212" : "+") + Math.abs(t)); s.style.left = X(t) + "%"; ax.append(s); });
+  GRID.forEach(t => { const i = el("i", t === 0 ? "zero" : null); i.style.left = X(t) + "%"; gl.append(i); });
+}
+function drawChart() {
+  const host = document.querySelector("#panel-all .rows");
+  host.textContent = "";
+  host.classList.toggle("single", level !== "all");
+  const key = f => level === "all" ? Math.max(...f.levels.map(l => l.m)) : pick(f, level).m;
+  const lost = FACTORS.filter(f => f.kind === "d").sort((a, b) => key(b) - key(a));   /* most lost first */
+  const gain = FACTORS.filter(f => f.kind === "h").sort((a, b) => key(a) - key(b));   /* most gained last */
+  const zero = X(0);
+  for (const [title, list] of [["Disruptors", lost], ["Helpful habits", gain]]) {
+    host.append(el("div", "grp-label", title));
+    for (const f of list) {
+      const isLost = f.kind === "d";
+      const shown = level === "all" ? f.levels : [pick(f, level)];
+      const row = el("button", "row " + (isLost ? "lost" : "gain")); row.type = "button"; row.dataset.id = f.id;
+      const lab = el("span", "lab"); lab.append(el("span", "nm", f.name));
+      if (level !== "all") lab.append(el("span", "dose", shown[0].dose));
+      const track = el("span", "track");
+      const top = shown.reduce((a, b) => b.m >= a.m ? b : a);
+      for (const l of shown) {
+        const line = el("span", "line");
+        const w = l.m / SPAN * 100;
+        const bar = el("span", "bar k-" + l.k); bar.style.width = w + "%"; bar.style.left = (isLost ? zero - w : zero) + "%";
+        line.append(bar);
+        if (l === top) {
+          const v = el("span", "val", fmt(f, l.m));
+          if (isLost) v.style.right = "calc(" + (100 - zero + w) + "% + 6px)"; else v.style.left = "calc(" + (zero + w) + "% + 6px)";
+          line.append(v);
+        }
+        track.append(line);
+      }
+      const plot = el("span", "plot"); plot.append(track);
+      row.append(lab, plot);
+      row.setAttribute("aria-label", f.name + ": " + f.levels.map(l => levelLabel(f, l) + " " + fmt(f, l.m) + " minutes (" + l.dose + ")").join("; ") + ". Show evidence.");
+      row.addEventListener("pointermove", e => showTip(f, e.clientX, e.clientY));
+      row.addEventListener("pointerleave", hideTip);
+      row.addEventListener("focus", () => { const r = row.getBoundingClientRect(); showTip(f, r.left + Math.min(r.width / 2, 260), r.bottom - 6); });
+      row.addEventListener("blur", hideTip);
+      row.addEventListener("click", () => { hideTip(); jumpTo(f.id); });
+      host.append(row);
+    }
+  }
+}
+const tip = document.getElementById("tip");
+function showTip(f, x, y) {
+  tip.textContent = "";
+  tip.append(el("b", "t", f.name));
+  for (const l of f.levels) {
+    const r = el("div", "tr");
+    const key = el("span", "key"); key.style.background = "var(--" + (f.kind === "d" ? "lost" : "gain") + "-" + ({ low: 1, med: 2, high: 3 })[l.k] + ")";
+    r.append(key, el("span", "tv", fmt(f, l.m) + " min"), el("span", "td", levelLabel(f, l) + ": " + l.dose));
+    tip.append(r);
+  }
+  tip.append(el("div", "hint", "Evidence: " + f.ev.toLowerCase() + ". Select for sources."));
+  tip.classList.add("on");
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let left = x + 14, top = y + 14;
+  if (left + w > innerWidth - 8) left = Math.max(8, x - w - 14);
+  if (top + h > innerHeight - 8) top = Math.max(8, y - h - 14);
+  tip.style.left = left + "px"; tip.style.top = top + "px";
+}
+function hideTip() { tip.classList.remove("on"); }
+function jumpTo(id) {
+  const card = document.getElementById("ev-" + id); if (!card) return;
+  card.scrollIntoView({ block: "start" });
+  card.classList.add("flash"); setTimeout(() => card.classList.remove("flash"), 1800);
+}
+document.querySelectorAll("#lvl-seg button").forEach(b => b.addEventListener("click", () => {
+  level = b.dataset.lvl;
+  document.querySelectorAll("#lvl-seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  drawChart(); save();
+}));
+
+/* ---------- evidence cards ---------- */
+function drawCards() {
+  for (const kind of ["d", "h"]) {
+    const host = document.getElementById("cards-" + kind);
+    FACTORS.filter(f => f.kind === kind).sort((a, b) => Math.max(...b.levels.map(l => l.m)) - Math.max(...a.levels.map(l => l.m))).forEach(f => {
+      const c = el("article", "card ev"); c.id = "ev-" + f.id;
+      c.append(el("h3", null, f.name));
+      const meta = el("p", "meta"); meta.append(el("span", null, f.group), el("span", "pill", "Evidence: " + f.ev.toLowerCase())); c.append(meta);
+      const t = el("table"), hr = el("tr");
+      [["Level", ""], ["Dose", ""], [f.kind === "d" ? "Lost" : "Gained", "num"], ["Range", "num"]].forEach(([h, cl]) => hr.append(el("th", cl, h)));
+      const thead = el("thead"); thead.append(hr); t.append(thead);
+      const tb = el("tbody");
+      f.levels.forEach(l => {
+        const tr = el("tr"), lv = el("td");
+        const sw = el("span", "sw"); sw.style.background = "var(--" + (f.kind === "d" ? "lost" : "gain") + "-" + ({ low: 1, med: 2, high: 3 })[l.k] + ")";
+        lv.append(sw, document.createTextNode(levelLabel(f, l)));
+        tr.append(lv, el("td", null, l.dose), el("td", "num", fmt(f, l.m) + " min"), el("td", "num", l.r[0] + "\u2013" + l.r[1]));
+        tb.append(tr);
+      });
+      t.append(tb); c.append(t);
+      c.append(el("p", "how", f.how));
+      const ul = el("ul");
+      f.src.forEach(s => { const li = el("li"), a = el("a", null, SRC[s][0]); a.href = SRC[s][1]; a.target = "_blank"; a.rel = "noopener"; li.append(a); ul.append(li); });
+      c.append(ul); host.append(c);
+    });
+  }
+}
+
+/* ---------- night builder ---------- */
+function drawBuilder() {
+  for (const kind of ["d", "h"]) {
+    const host = document.getElementById("b-" + kind);
+    FACTORS.filter(f => f.kind === kind).forEach(f => {
+      const row = el("div", "brow"); row.append(el("span", "bn", f.name));
+      const seg = el("span", "seg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", f.name);
+      const opts = [{ k: "", t: "None", title: "Not part of this night" }].concat(f.levels.map(l => ({ k: l.k, t: fmt(f, l.m), title: levelLabel(f, l) + ": " + l.dose })));
+      opts.forEach(o => {
+        const b = el("button", null, o.t); b.type = "button"; b.title = o.title; b.dataset.f = f.id; b.dataset.k = o.k;
+        b.setAttribute("aria-label", f.name + ", " + o.title + (o.k ? ", " + o.t + " minutes" : ""));
+        b.addEventListener("click", () => { if (o.k) night[f.id] = o.k; else delete night[f.id]; syncBuilder(); save(); });
+        seg.append(b);
+      });
+      row.append(seg); host.append(row);
+    });
+  }
+}
+function syncBuilder() {
+  document.querySelectorAll(".brow button").forEach(b => b.setAttribute("aria-pressed", String((night[b.dataset.f] || "") === b.dataset.k)));
+  let lost = 0, gained = 0;
+  for (const [id, k] of Object.entries(night)) { const f = byId[id]; if (!f) continue; const l = f.levels.find(x => x.k === k); if (!l) continue; if (f.kind === "d") lost += l.m; else gained += l.m; }
+  const net = gained - lost;
+  document.getElementById("net-big").textContent = (net === 0 ? "0" : (net < 0 ? "\u2212" : "+") + Math.abs(net)) + " min";
+  document.getElementById("net-word").textContent = Math.abs(net) <= 5 ? "About a normal night." : net < 0 ? "Worse than a normal night." : "Better than a normal night.";
+  document.getElementById("net-parts").textContent = "Lost " + lost + " min, gained " + gained + " min.";
+}
+document.getElementById("net-clear").addEventListener("click", () => { night = {}; syncBuilder(); save(); });
+
+/* ---------- state across republish ---------- */
+function save() { try { window.claude?.hot?.snapshot(() => ({ level, night })); } catch (e) {} }
+function start(d) {
+  if (d && d.night && typeof d.night === "object") night = d.night;
+  if (d && ["all", "low", "med", "high"].includes(d.level)) {
+    level = d.level;
+    document.querySelectorAll("#lvl-seg button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.lvl === level)));
+  }
+  drawChart(); syncBuilder(); save();
+}
+drawAxes(); drawCards(); drawBuilder();
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
