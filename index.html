@@ -185,6 +185,47 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--link); outline-
 .fix td { padding: 10px 14px; border-bottom: 1px solid var(--grid); vertical-align: top; }
 .fix tr:last-child td { border-bottom: 0; }
 
+/* ADHD view */
+body:not(.adhd) .adhd-only { display: none !important; }
+.gen-tick { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); box-shadow: 0 0 0 1.5px var(--surface); border-radius: 1px; }
+.legend i.tk { width: 2px; height: 12px; border-radius: 1px; background: var(--ink); margin: 0 8px 0 6px; }
+.anote { position: absolute; top: 50%; transform: translateY(-50%); font-size: 0.75rem; line-height: 1.25; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.anote.chg { color: var(--ink); font-weight: 500; }
+.val .was { font-weight: 400; color: var(--ink-2); }
+.row.lost .anote { right: 0; }
+.row.gain .anote { left: 0; text-align: right; }
+@media (max-width: 900px) { .row.lost .anote, .row.gain .anote { position: static; transform: none; white-space: normal; text-align: left; margin-top: 2px; } }
+@media (max-width: 640px) { .row.lost .anote, .row.gain .anote { padding-left: 6px; } }
+.ev .adhd-b { border-top: 1px solid var(--axis); padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.ev .adhd-b h4 { margin: 0; font-size: 0.875rem; font-weight: 600; }
+
+/* misconceptions */
+.myths { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; }
+.myth { padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.myth.lead { grid-column: 1 / -1; padding: 22px; gap: 14px; }
+.myth .claim { font-family: var(--font-display); font-size: 1.0625rem; font-weight: 600; line-height: 1.25; }
+.myth.lead .claim { font-size: 1.375rem; }
+.myth p, .myth li { font-size: 0.9375rem; }
+.myth ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; max-width: 84ch; }
+.verdict { align-self: flex-start; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.tile { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.tile b { font-family: var(--font-display); font-size: 1.75rem; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tile span { font-size: 0.8125rem; color: var(--ink-2); }
+
+/* paired bars: with ADHD against without */
+.pairs { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+.pair { display: grid; grid-template-columns: minmax(180px, 280px) 1fr; gap: 4px 16px; align-items: center; }
+.pair .pl { font-size: 0.875rem; line-height: 1.3; }
+.pair .pl span { display: block; color: var(--ink-2); font-size: 0.75rem; }
+.pair .pb { display: flex; flex-direction: column; gap: 3px; }
+.pbar { position: relative; height: 10px; }
+.pbar i { position: absolute; left: 0; top: 0; bottom: 0; min-width: 3px; border-radius: 0 4px 4px 0; }
+.pbar.a i, .legend i.sa { background: var(--ink); }
+.pbar.b i, .legend i.sb { background: transparent; border: 1.5px solid var(--ink-2); }
+.pbar b { position: absolute; top: 50%; transform: translateY(-50%); font-size: 0.75rem; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .pair { grid-template-columns: 1fr; } }
+
 ol.rules { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; max-width: 78ch; }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 </style>
@@ -209,6 +250,12 @@ ol.rules { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
 <section aria-labelledby="h-chart">
   <h2 id="h-chart">Which costs the most sleep</h2>
   <div class="controls">
+    <div><span class="ctl-label" id="who-label">Viewer</span>
+      <span class="seg" role="group" aria-labelledby="who-label" id="who-seg">
+        <button type="button" data-who="gen" aria-pressed="true">General adult</button>
+        <button type="button" data-who="adhd" aria-pressed="false">With ADHD</button>
+      </span>
+    </div>
     <div><span class="ctl-label" id="lvl-label">Dose or severity</span>
       <span class="seg" role="group" aria-labelledby="lvl-label" id="lvl-seg">
         <button type="button" data-lvl="all" aria-pressed="true">All three</button>
@@ -220,9 +267,11 @@ ol.rules { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
     <div class="legend" aria-label="Legend">
       <span class="grp">Sleep lost: <span><i style="background:var(--lost-1)"></i>Low</span><span><i style="background:var(--lost-2)"></i>Medium</span><span><i style="background:var(--lost-3)"></i>High</span></span>
       <span class="grp">Sleep gained: <span><i style="background:var(--gain-1)"></i>Low</span><span><i style="background:var(--gain-2)"></i>Medium</span><span><i style="background:var(--gain-3)"></i>High</span></span>
+      <span class="grp adhd-only"><span><i class="tk"></i>General-population value</span></span>
     </div>
   </div>
   <p class="small muted">Disruptors run left of zero and habits run right, on one scale, ordered from most sleep lost to most sleep gained. Hover or focus a row for its three doses; select it to jump to the evidence and sources.</p>
+  <p class="small prose-wide adhd-only"><strong>ADHD view.</strong> Bars use figures measured in people with ADHD where studies exist, and a tick marks the general-population value on any bar that moves. Three rows appear only in this view. A note beside a row says what ADHD studies found. Rows with no note have no ADHD-specific sleep data and show the general figure.</p>
 
   <div class="card panel" id="panel-all">
     <div class="panel-head"><h3>Disruptors and helpful habits</h3><p>Equivalent minutes of sleep per night</p></div>
@@ -235,7 +284,7 @@ ol.rules { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
 
 <section aria-labelledby="h-build">
   <h2 id="h-build">Balance a night</h2>
-  <p class="prose muted">Pick a level for anything that applies. Near zero means a normal night. The starting example pairs a bright phone with a warm shower.</p>
+  <p class="prose muted">Pick a level for anything that applies. Near zero means a normal night. The starting example pairs a bright phone with a warm shower.<span class="adhd-only"> In the ADHD view the starting point of −10 is included, so zero means a normal night for someone without ADHD.</span></p>
   <div class="card builder">
     <div class="net" aria-live="polite">
       <span class="big" id="net-big"></span>
@@ -247,6 +296,105 @@ ol.rules { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
       <div class="bcol" id="b-d"><h3>Disruptors</h3></div>
       <div class="bcol" id="b-h"><h3>Helpful habits</h3></div>
     </div>
+  </div>
+</section>
+
+<section aria-labelledby="h-myth">
+  <h2 id="h-myth">Common misconceptions</h2>
+  <p class="prose muted">Widely repeated claims, set against what the studies behind this page measured.</p>
+  <div class="myths">
+    <article class="card myth lead">
+      <span class="pill verdict">Not supported by any study</span>
+      <p class="claim">“Evening screen light costs people with ADHD more sleep than everyone else.”</p>
+      <p class="prose-wide">As far as anyone has measured, an hour of evening screen use costs the same sleep with or without ADHD. What differs is how much screen time there is, and how late the body clock already runs.</p>
+      <div class="tiles">
+        <div class="tile"><b>0</b><span>experiments found that compare how evening light affects sleep or melatonin in people with and without ADHD</span></div>
+        <div class="tile"><b>11 min</b><span>less sleep per extra hour of daily technology use, the same in teens with and without ADHD</span></div>
+        <div class="tile"><b>177 vs 136</b><span>minutes of screen use a day, teens with ADHD against teens without</span></div>
+      </div>
+      <ul>
+        <li><strong>The direct test found no difference.</strong> In 302 thirteen-year-olds, each extra hour of daily technology use went with 11 minutes less sleep, and having ADHD did not change that figure. The one exception was daytime sleepiness as rated by teachers, which rose with screen use only in the ADHD group (<a href="https://doi.org/10.1093/jpepsy/jsy101" target="_blank" rel="noopener">Bourchtein 2019</a>).</li>
+        <li><strong>A second study agrees.</strong> In boys aged 8 to 17, a screen in the bedroom went with less sleep in every group. The link was stronger in autism, and no stronger in ADHD than in other boys (<a href="https://doi.org/10.1542/peds.2013-2066" target="_blank" rel="noopener">Engelhardt 2013</a>).</li>
+        <li><strong>No light experiment exists.</strong> A literature search for this page found no study that gave people with and without ADHD the same evening light and compared their melatonin or sleep.</li>
+        <li><strong>Where the idea comes from.</strong> Light sensitivity is common in ADHD, but it is daytime glare. In an online survey, 69% of adults with ADHD symptoms reported discomfort in bright light, against 28% of others, and the survey measured nothing about sleep (<a href="https://doi.org/10.3389/fneur.2014.00256" target="_blank" rel="noopener">Kooij &amp; Bijlenga 2014</a>). In a lab test, the pupil response to dim blue light was weaker in young people with ADHD, not stronger (<a href="https://doi.org/10.1111/opo.70028" target="_blank" rel="noopener">Duque-Chica 2025</a>).</li>
+        <li><strong>The late body clock is separate.</strong> Adults with ADHD who have trouble falling asleep release melatonin 83 minutes later than adults without ADHD. That delay is there before any screen is switched on, and adults with ADHD who fall asleep normally showed none (<a href="https://doi.org/10.1016/j.biopsych.2009.12.032" target="_blank" rel="noopener">Van Veen 2010</a>).</li>
+        <li><strong>More exposure is the measured difference.</strong> Teens with ADHD spent 177 minutes a day on screens against 136, and 61 minutes gaming against 31 (<a href="https://doi.org/10.1093/jpepsy/jsy101" target="_blank" rel="noopener">Bourchtein 2019</a>). At 11 minutes per hour, the extra 41 minutes of use works out to about 8 minutes of sleep.</li>
+        <li><strong>The glasses study had no comparison group.</strong> Adults with ADHD and insomnia who wore blue-blocking glasses in the evening for two weeks rated their sleep far better, with a sleep-quality score falling from 11.2 to 4.5. Nobody wore placebo glasses, and 8 of the 22 dropped out (<a href="https://doi.org/10.2147/CPT.S37985" target="_blank" rel="noopener">Fargason 2013</a>).</li>
+        <li><strong>On the chart.</strong> The two evening-light rows show the same figures in both views.</li>
+      </ul>
+    </article>
+    <article class="card myth">
+      <span class="pill verdict">Not supported</span>
+      <p class="claim">“Blue light from screens is the main thing ruining sleep.”</p>
+      <p>A bright phone or tablet for one to two hours costs about 8 minutes (<a href="https://doi.org/10.1073/pnas.1418490112" target="_blank" rel="noopener">Chang 2015</a>, <a href="https://doi.org/10.1038/s42003-023-04598-4" target="_blank" rel="noopener">Schöllhorn 2023</a>). Two coffees six hours before bed cost about 35 (<a href="https://doi.org/10.1016/j.smrv.2023.101764" target="_blank" rel="noopener">Gardiner 2023</a>), and a 30&nbsp;°C bedroom about 40 (<a href="https://doi.org/10.1016/j.scitotenv.2023.165623" target="_blank" rel="noopener">Baniassadi 2023</a>).</p>
+    </article>
+    <article class="card myth">
+      <span class="pill verdict">Not supported</span>
+      <p class="claim">“Night mode fixes the problem.”</p>
+      <p>Night mode and blue filters produced no measurable change in time to fall asleep, sleep length or sleep efficiency (<a href="https://doi.org/10.1016/j.sleh.2021.03.005" target="_blank" rel="noopener">Duraccio 2021</a>, <a href="https://doi.org/10.1093/braincomms/fcae173" target="_blank" rel="noopener">Höhn 2024</a>). Putting the phone away 30 minutes before bed gave poor sleepers 18 more minutes of sleep by their own diaries (<a href="https://doi.org/10.1371/journal.pone.0228756" target="_blank" rel="noopener">He 2020</a>).</p>
+    </article>
+    <article class="card myth">
+      <span class="pill verdict">Wrong direction</span>
+      <p class="claim">“Louder white noise masks more, so it works better.”</p>
+      <p>Steady sound at 40 to 46 dB leaves sleep unchanged. At about 50 dB it removes 17 to 19 minutes of REM sleep a night (<a href="https://doi.org/10.1093/sleep/zsag001" target="_blank" rel="noopener">Basner 2026</a>, <a href="https://doi.org/10.1111/ina.12861" target="_blank" rel="noopener">Lan 2021</a>).</p>
+    </article>
+    <article class="card myth">
+      <span class="pill verdict">Not what instruments show</span>
+      <p class="claim">“People with ADHD get far fewer hours of sleep.”</p>
+      <p>Measured sleep time is no shorter in adults with ADHD, on wrist recorders or in the lab (<a href="https://doi.org/10.1016/j.neubiorev.2018.02.014" target="_blank" rel="noopener">Díaz-Román 2018</a>). They take 4 to 11 minutes longer to fall asleep (<a href="https://doi.org/10.1093/sleep/30.4.433" target="_blank" rel="noopener">Boonstra 2007</a>, <a href="https://doi.org/10.1016/j.biopsych.2009.12.032" target="_blank" rel="noopener">Van Veen 2010</a>). The night feels much worse than that: 67% report insomnia symptoms, against 29% of others (<a href="https://doi.org/10.1111/acps.12756" target="_blank" rel="noopener">Brevik 2017</a>).</p>
+    </article>
+    <article class="card myth">
+      <span class="pill verdict">Half true</span>
+      <p class="claim">“ADHD medication always wrecks sleep.”</p>
+      <p>A short-acting stimulant taken as late as 8 pm cost adults 20 minutes of sleep (<a href="https://doi.org/10.1093/sleep/30.4.433" target="_blank" rel="noopener">Boonstra 2007</a>). With long-acting stimulants taken in the morning, sleep-quality scores matched placebo, though 15 to 19% reported insomnia against 4 to 5% (<a href="https://doi.org/10.1186/1744-9081-5-34" target="_blank" rel="noopener">Adler 2009</a>, <a href="https://doi.org/10.1007/s40263-021-00814-z" target="_blank" rel="noopener">Weiss 2021</a>). In children the loss is larger, about 30 minutes (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7065567/" target="_blank" rel="noopener">Corkum 2020</a>).</p>
+    </article>
+    <article class="card myth">
+      <span class="pill verdict">True for children, not shown in adults</span>
+      <p class="claim">“Melatonin works better if you have ADHD.”</p>
+      <p>Children with ADHD who struggled to fall asleep gained 33 minutes of sleep against placebo on 3 to 6 mg (<a href="https://doi.org/10.1097/01.chi.0000246055.76167.0d" target="_blank" rel="noopener">Van der Heijden 2007</a>). In adults with ADHD and a late body clock, 0.5 mg moved the clock 88 minutes earlier, but sleep did not follow (<a href="https://doi.org/10.1080/07420528.2020.1835943" target="_blank" rel="noopener">van Andel 2021</a>, <a href="https://doi.org/10.1177/07487304221124659" target="_blank" rel="noopener">van Andel 2022</a>).</p>
+    </article>
+    <article class="card myth">
+      <span class="pill verdict">Smaller when measured</span>
+      <p class="claim">“With insomnia you lose hours of sleep every night.”</p>
+      <p>People with chronic insomnia sleep 24 minutes less than good sleepers in the lab (<a href="https://doi.org/10.1016/j.smrv.2013.04.001" target="_blank" rel="noopener">Baglioni 2014</a>). By their own diaries the gap is 77 minutes or more (<a href="https://doi.org/10.1111/jsr.13802" target="_blank" rel="noopener">Benz 2023</a>). The first is sleep lost; the second is how the night feels.</p>
+    </article>
+  </div>
+</section>
+
+<section aria-labelledby="h-adhd">
+  <h2 id="h-adhd">With ADHD: what changes</h2>
+  <div class="prose prose-wide">
+    <p>Switch the chart's viewer to <strong>With ADHD</strong> to see these changes applied. For most rows, the sleep cost per dose has not been shown to differ. Three things do change: the starting point, medication, and melatonin.</p>
+    <p><strong>The starting point.</strong> Before any disruptor, adults with ADHD take 4 to 11 minutes longer to fall asleep and have sleep efficiency 2 to 4 points lower (<a href="https://doi.org/10.1093/sleep/30.4.433" target="_blank" rel="noopener">Boonstra 2007</a>, <a href="https://doi.org/10.1016/j.biopsych.2009.12.032" target="_blank" rel="noopener">Van Veen 2010</a>, <a href="https://doi.org/10.1093/sleep/31.3.375" target="_blank" rel="noopener">Sobanski 2008</a>). Measured sleep time is not shorter (<a href="https://doi.org/10.1016/j.neubiorev.2018.02.014" target="_blank" rel="noopener">Díaz-Román 2018</a>). The ADHD view charts this as a fixed −10 and adds it to the night builder.</p>
+    <p><strong>Melatonin.</strong> The low dose drops from +5 to 0, because the one adult trial moved the body clock without adding sleep (<a href="https://doi.org/10.1177/07487304221124659" target="_blank" rel="noopener">van Andel 2022</a>). The high dose rises from +12 to +33, taken from a children's trial because no adult trial at that dose was found (<a href="https://doi.org/10.1097/01.chi.0000246055.76167.0d" target="_blank" rel="noopener">Van der Heijden 2007</a>).</p>
+  </div>
+  <h3>ADHD medication and sleep</h3>
+  <div class="card fix">
+    <table>
+      <thead><tr><th>Medication and timing</th><th>Who</th><th>Measured effect</th><th>On the chart</th><th>Sources</th></tr></thead>
+      <tbody>
+        <tr><td>Long-acting stimulant, once in the morning</td><td>Adults</td><td>Sleep-quality scores and diary sleep time match placebo. Insomnia reported by 15 to 19%, against 4 to 5% on placebo, mostly in the first three weeks</td><td>−5, extended from the side-effect rates</td><td><a href="https://doi.org/10.1186/1744-9081-5-34" target="_blank" rel="noopener">Adler 2009</a>, <a href="https://doi.org/10.4088/jcp.11m06838" target="_blank" rel="noopener">Surman &amp; Roth 2011</a>, <a href="https://doi.org/10.1007/s40263-021-00814-z" target="_blank" rel="noopener">Weiss 2021</a>, <a href="https://doi.org/10.1177/10870547221106238" target="_blank" rel="noopener">Cataldo 2022</a></td></tr>
+        <tr><td>Short-acting stimulant, last dose about 4 pm</td><td>Adults</td><td>Time to fall asleep, awakenings and time in bed unchanged. Eight adults, unblinded</td><td>−10, interpolated</td><td><a href="https://doi.org/10.4088/jcp.v62n1206" target="_blank" rel="noopener">Kooij 2001</a></td></tr>
+        <tr><td>Short-acting stimulant, last dose at 8 pm</td><td>Adults</td><td>20 min less sleep, bedtime 19 min later, 5 min longer to fall asleep, fewer awakenings. Placebo-controlled, 31 adults</td><td>−20</td><td><a href="https://doi.org/10.1093/sleep/30.4.433" target="_blank" rel="noopener">Boonstra 2007</a></td></tr>
+        <tr><td>Methylphenidate, before against during treatment</td><td>Adults</td><td>Time to fall asleep fell from 40 to 13 min and sleep efficiency rose from 82% to 89.5% in the lab. Ten adults, no placebo</td><td>Not charted</td><td><a href="https://doi.org/10.1093/sleep/31.3.375" target="_blank" rel="noopener">Sobanski 2008</a></td></tr>
+        <tr><td>Long-acting stimulant, by dose</td><td>Ages 10 to 17</td><td>13 min less sleep at 10 mg, 27 at 20 mg, 34 at 25 to 30 mg. Sleep starts 15 to 36 min later. Amphetamine and methylphenidate types gave the same loss</td><td>Not charted</td><td><a href="https://doi.org/10.1007/s40263-014-0181-3" target="_blank" rel="noopener">Santisteban 2014</a></td></tr>
+        <tr><td>Long-acting methylphenidate</td><td>Children about 8</td><td>30 min less sleep and 30 min longer to fall asleep</td><td>Not charted</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7065567/" target="_blank" rel="noopener">Corkum 2020</a>, <a href="https://doi.org/10.1542/peds.2015-1708" target="_blank" rel="noopener">Kidwell 2015</a></td></tr>
+        <tr><td>Atomoxetine (non-stimulant)</td><td>Children; adults</td><td>Children: 12 min longer to fall asleep, against 39 on methylphenidate. Adults: insomnia reported by 13%, against 6% on placebo</td><td>Not charted</td><td><a href="https://doi.org/10.1093/sleep/29.12.1573" target="_blank" rel="noopener">Sangal 2006</a>, <a href="https://clinicaltrials.gov/study/NCT00190775" target="_blank" rel="noopener">trial record</a></td></tr>
+        <tr><td>Guanfacine, long-acting, in the morning</td><td>Children</td><td>57 min less sleep, against 31 min more on placebo. One trial of 27 children, stopped early</td><td>Not charted</td><td><a href="https://doi.org/10.1177/1087054714554932" target="_blank" rel="noopener">Rugino 2018</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose prose-wide">
+    <p><strong>Untested.</strong> No trial was found of a small late dose to ease the evening wear-off, or of caffeine taken together with stimulant medication. In clinic surveys, adults taking stimulants report less insomnia than untreated adults (<a href="https://doi.org/10.1111/acps.12756" target="_blank" rel="noopener">Brevik 2017</a>, <a href="https://doi.org/10.3389/fpsyt.2021.663889" target="_blank" rel="noopener">Fadeuilhe 2021</a>); those were not randomised comparisons.</p>
+  </div>
+  <h3>More common with ADHD</h3>
+  <p class="prose muted">These change how often a row applies, not what it costs per dose.</p>
+  <div class="card pairs" id="pairs">
+    <div class="legend" aria-label="Legend"><span><i class="sa"></i>With ADHD</span><span><i class="sb"></i>Without</span></div>
+  </div>
+  <div class="prose prose-wide">
+    <p><strong>Not on the chart.</strong> Restless legs syndrome was diagnosed in 33% of adults with ADHD in one clinic sample (<a href="https://doi.org/10.1093/sleep/zsz027" target="_blank" rel="noopener">Lopez 2019</a>). It has no row because no study gives its cost in minutes.</p>
+    <p><strong>No ADHD data.</strong> No study was found that tested heat, airflow, noise, steady sound, air quality, alcohol, naps, late meals or late exercise for sleep in ADHD. Their general figures stay in place in both views.</p>
   </div>
 </section>
 
@@ -335,6 +483,7 @@ ol.rules { margin: 0; padding-left: 22px; display: flex; flex-direction: column;
   </ol>
   <div class="prose prose-wide">
     <p><strong>Who was studied.</strong> Heat, napping and supplement figures lean on older adults; therapy figures come from people with insomnia; gaming figures from teenagers.</p>
+    <p><strong>ADHD view.</strong> Adult studies are used where they exist. Where only children's trials exist, as for higher-dose melatonin and weighted blankets, those are used and the row says so. A note of “same” means a study compared people with and without ADHD and found no difference; it does not mean the question is settled.</p>
     <p><strong>Adding effects.</strong> Effects are added as if independent, which overstates the total when several disruptors act on the same mechanism.</p>
     <p><strong>Fixed bedtime matters.</strong> The light figures assume you go to bed at your usual time. If bright evenings lead you to stay up later and still get up at the same hour, the loss is the later bedtime, which can be much larger than the figures here.</p>
     <p><strong>Not measured by this unit.</strong> How rested you feel, next-day alertness, and long-term health effects such as the blood-sugar changes seen after sleeping in a lit room.</p>
@@ -458,6 +607,49 @@ const SRC = {
   frase2023: ["Frase et al. 2023, J Sleep Research (reports the Baglioni figures)", "https://doi.org/10.1111/jsr.14036"],
   benz2023: ["Benz et al. 2023, J Sleep Research", "https://doi.org/10.1111/jsr.13802"],
   baron2017: ["Baron et al. 2017, J Clinical Sleep Medicine (orthosomnia)", "https://doi.org/10.5664/jcsm.6472"],
+  diazroman2018: ["Díaz-Román et al. 2018, Neuroscience & Biobehavioral Reviews (meta-analysis)","https://doi.org/10.1016/j.neubiorev.2018.02.014"],
+  vanveen2010: ["Van Veen et al. 2010, Biological Psychiatry","https://doi.org/10.1016/j.biopsych.2009.12.032"],
+  boonstra2007: ["Boonstra et al. 2007, Sleep (placebo-controlled, adults)","https://doi.org/10.1093/sleep/30.4.433"],
+  sobanski2008: ["Sobanski et al. 2008, Sleep","https://doi.org/10.1093/sleep/31.3.375"],
+  brevik2017: ["Brevik et al. 2017, Acta Psychiatrica Scandinavica","https://doi.org/10.1111/acps.12756"],
+  bjorvatn2017: ["Bjorvatn et al. 2017, Frontiers in Psychology","https://doi.org/10.3389/fpsyg.2017.01621"],
+  fadeuilhe2021: ["Fadeuilhe et al. 2021, Frontiers in Psychiatry","https://doi.org/10.3389/fpsyt.2021.663889"],
+  bijlenga2013: ["Bijlenga et al. 2013, J Attention Disorders","https://doi.org/10.1177/1087054711428965"],
+  lopez2019: ["Lopez et al. 2019, Sleep","https://doi.org/10.1093/sleep/zsz027"],
+  kooij2001: ["Kooij et al. 2001, J Clinical Psychiatry","https://doi.org/10.4088/jcp.v62n1206"],
+  adler2009: ["Adler et al. 2009, Behavioral and Brain Functions","https://doi.org/10.1186/1744-9081-5-34"],
+  surman2011: ["Surman & Roth 2011, J Clinical Psychiatry","https://doi.org/10.4088/jcp.11m06838"],
+  weiss2021: ["Weiss et al. 2021, CNS Drugs","https://doi.org/10.1007/s40263-021-00814-z"],
+  cataldo2022: ["Cataldo et al. 2022, J Attention Disorders","https://doi.org/10.1177/10870547221106238"],
+  santisteban2014: ["Santisteban et al. 2014, CNS Drugs (dose-response, ages 10 to 17)","https://doi.org/10.1007/s40263-014-0181-3"],
+  corkum2020: ["Corkum et al. 2020, J Canadian Academy of Child and Adolescent Psychiatry","https://pmc.ncbi.nlm.nih.gov/articles/PMC7065567/"],
+  kidwell2015: ["Kidwell et al. 2015, Pediatrics (meta-analysis)","https://doi.org/10.1542/peds.2015-1708"],
+  sangal2006: ["Sangal et al. 2006, Sleep","https://doi.org/10.1093/sleep/29.12.1573"],
+  rugino2018: ["Rugino 2018, J Attention Disorders","https://doi.org/10.1177/1087054714554932"],
+  atomoxetinetrial: ["Atomoxetine adult trial results, ClinicalTrials.gov NCT00190775","https://clinicaltrials.gov/study/NCT00190775"],
+  vanderheijden2007: ["Van der Heijden et al. 2007, J American Academy of Child & Adolescent Psychiatry","https://doi.org/10.1097/01.chi.0000246055.76167.0d"],
+  vanandel2021: ["van Andel et al. 2021, Chronobiology International","https://doi.org/10.1080/07420528.2020.1835943"],
+  vanandel2022: ["van Andel et al. 2022, J Biological Rhythms","https://doi.org/10.1177/07487304221124659"],
+  fargason2017: ["Fargason et al. 2017, J Psychiatric Research","https://doi.org/10.1016/j.jpsychires.2017.03.004"],
+  fargason2013: ["Fargason et al. 2013, ChronoPhysiology and Therapy","https://doi.org/10.2147/CPT.S37985"],
+  bourchtein2019: ["Bourchtein et al. 2019, J Pediatric Psychology","https://doi.org/10.1093/jpepsy/jsy101"],
+  engelhardt2013: ["Engelhardt et al. 2013, Pediatrics","https://doi.org/10.1542/peds.2013-2066"],
+  kooij2014: ["Kooij & Bijlenga 2014, Frontiers in Neurology","https://doi.org/10.3389/fneur.2014.00256"],
+  duquechica2025: ["Duque-Chica et al. 2025, Ophthalmic and Physiological Optics","https://doi.org/10.1111/opo.70028"],
+  canli2026: ["Canlı İşler & Dalkıran 2026, Chronobiology International","https://doi.org/10.1080/07420528.2025.2579142"],
+  cusick2020: ["Cusick et al. 2020, J Pediatric Psychology","https://doi.org/10.1093/jpepsy/jsaa033"],
+  dash2023: ["Dash et al. 2023, Health Psychology","https://doi.org/10.1037/hea0001252"],
+  langberg2019: ["Langberg et al. 2019, J Child Psychology and Psychiatry","https://doi.org/10.1111/jcpp.13082"],
+  becker2019: ["Becker et al. 2019, J Child Psychology and Psychiatry","https://doi.org/10.1111/jcpp.13061"],
+  marsh2026: ["Marsh et al. 2026, J Attention Disorders","https://doi.org/10.1177/10870547251376065"],
+  jernelov2019: ["Jernelöv et al. 2019, BMC Psychiatry","https://doi.org/10.1186/s12888-019-2216-2"],
+  hiscock2015: ["Hiscock et al. 2015, BMJ","https://doi.org/10.1136/bmj.h68"],
+  kragh2026: ["Kragh et al. 2026, J Sleep Research","https://doi.org/10.1111/jsr.70088"],
+  lonn2024: ["Lönn et al. 2024, J Sleep Research","https://doi.org/10.1111/jsr.13990"],
+  ekholm2020: ["Ekholm et al. 2020, J Clinical Sleep Medicine","https://doi.org/10.5664/jcsm.8636"],
+  nigg2024: ["Nigg et al. 2024, J American Academy of Child & Adolescent Psychiatry (meta-analysis)","https://doi.org/10.1016/j.jaac.2023.12.014"],
+  gonzalez2025: ["González-Devesa et al. 2025, Children (systematic review)","https://doi.org/10.3390/children12020119"],
+  lee2011: ["Lee et al. 2011, Clinical Psychology Review (meta-analysis)","https://doi.org/10.1016/j.cpr.2011.01.006"],
   herberger2024: ["Herberger et al. 2024, Scientific Reports", "https://doi.org/10.1038/s41598-024-53839-x"]
 };
 
@@ -591,6 +783,25 @@ const FACTORS = [
     how: "Airflow only; the fan's noise counts separately under steady sound. At 26 °C, air-conditioner flow averaging 0.14 m/s rather than 0.04 m/s caused more brief wakings, more movement and a higher heart rate, timed to each gust, while sleep efficiency fell only half a point, about 2 min (Tsuzuki 2015, Morito 2017). In real bedrooms sleep efficiency tended to fall as air speed rose when the room was neutral or cool (Akiyama 2021, no minutes). At 30 °C, older adults slept 35 min less with a bedside fan than with a ceiling fan giving even airflow (Lan 2019). No study has measured a strong fan in a 20 to 25 °C room, so the medium and high levels are extended from those points, with the high level discounted from the Lan result. No measured data exist on dry eyes, congestion or stiffness from sleeping under a fan (Rehman 2026).",
     src: ["tsuzuki2015", "morito2017", "akiyama2021", "lan2019", "rehman2026"] },
 
+  { id: "adhdbase", kind: "d", only: true, name: "ADHD starting point", group: "ADHD", ev: "Moderate",
+    adhd: { tag: "ADHD only: the measured gap before any disruptor" },
+    levels: [ { k: "med", dose: "Adults with ADHD against adults without, before any disruptor", m: 10, r: [4, 20] } ],
+    how: "Adults with ADHD take 4 to 11 min longer to fall asleep on wrist recordings (Boonstra 2007, Van Veen 2010) and 9 min longer in the lab, with sleep efficiency 2 to 4 points lower and less REM (Sobanski 2008). Total sleep time is not shorter in pooled wrist or lab studies (Díaz-Román 2018). Charted as 10: the extra time to fall asleep plus a small allowance for the lower efficiency. Two of the three studies were in adults not taking ADHD medication. By self-report the gap is far larger, with insomnia symptoms in 67% against 29% (Brevik 2017).",
+    src: ["boonstra2007", "vanveen2010", "sobanski2008", "diazroman2018", "brevik2017"] },
+  { id: "adhdmeds", kind: "d", only: true, name: "ADHD stimulant medication", group: "ADHD", ev: "Rough",
+    adhd: { tag: "ADHD only: levels are the timing of the last dose" },
+    levels: [
+      { k: "low", dose: "Long-acting stimulant taken once in the morning", m: 5, r: [0, 15] },
+      { k: "med", dose: "Short-acting stimulant, last dose about 4 pm", m: 10, r: [0, 20] },
+      { k: "high", dose: "Short-acting stimulant, last dose at 8 pm", m: 20, r: [5, 30] } ],
+    how: "Adults only; the three levels are timing, not dose. High is measured: methylphenidate four or five times a day with the last dose at 8 pm cost 20 min of sleep against placebo, with bedtime 19 min later and fewer awakenings (Boonstra 2007, 31 adults). Low is extended from side-effect rates: with long-acting stimulants taken in the morning, sleep-quality scores and diary sleep matched placebo (Surman & Roth 2011, Weiss 2021, Cataldo 2022), while insomnia was reported by 15 to 19% against 4 to 5% (Adler 2009, Weiss 2021). Medium is interpolated; eight adults dosed until 4 pm showed no change in time to fall asleep (Kooij 2001). Some adults sleep better on treatment: time to fall asleep fell from 40 to 13 min in an unblinded lab study (Sobanski 2008). In children the loss is larger and rises with dose: 13, 27 and 34 min (Santisteban 2014), and about 30 min in younger children (Corkum 2020, Kidwell 2015).",
+    src: ["boonstra2007", "adler2009", "surman2011", "weiss2021", "cataldo2022", "kooij2001", "sobanski2008", "santisteban2014", "corkum2020", "kidwell2015"] },
+  { id: "blanket", kind: "h", only: true, name: "Weighted blanket", group: "ADHD", ev: "Rough",
+    adhd: { tag: "ADHD only: measured in children" },
+    levels: [ { k: "med", dose: "Nightly for 4 weeks, measured in children with ADHD", m: 8, r: [1, 15] } ],
+    how: "Children with ADHD slept 8 min longer with a weighted blanket than with a lighter one, with 3 min less time awake in the night (Lönn 2024, crossover trial, 94 children). In adults the only data are 13 people with ADHD inside a wider psychiatric trial: their insomnia scores fell from 21 to 9.5 against no change with a light blanket, but measured sleep time did not change (Ekholm 2020).",
+    src: ["lonn2024", "ekholm2020"] },
+
   { id: "cbti", kind: "h", name: "CBT-I techniques (if you have insomnia)", group: "Mind and routine", ev: "Strong",
     levels: [
       { k: "low", dose: "Sleep-hygiene education only", m: 8, r: [0, 16] },
@@ -648,18 +859,81 @@ const FACTORS = [
     src: ["herberger2024"] }
 ];
 
+/* What ADHD studies found for rows that also exist in the general view. `levels` overrides a row's figures in the ADHD view. */
+const ADHD = {
+  caffeine: { tag: "No per-dose test; late-day use more common (teens)",
+    note: "No study was found that tested whether a given dose of caffeine costs more sleep in ADHD, or how caffeine combines with stimulant medication. Young teens with ADHD had about 2.5 times the odds of drinking caffeine in the afternoon or evening, and caffeine was not linked to measured sleep in either group (Cusick 2020). A twin study found no difference by ADHD (Dash 2023).",
+    src: ["cusick2020", "dash2023"] },
+  content: { tag: "Same cost per hour in teens; twice the gaming time",
+    note: "Each extra hour of daily technology use went with 11 min less sleep in thirteen-year-olds with and without ADHD alike. Those with ADHD gamed for 61 min a day against 31 (Bourchtein 2019). Adults with ADHD also report more screen time (Canlı İşler 2026).",
+    src: ["bourchtein2019", "canli2026"] },
+  screens: { tag: "Tested in teens: same cost per hour of use",
+    note: "No experiment was found that compared the effect of evening light on sleep or melatonin in people with and without ADHD. In the one direct test of screen use, ADHD did not change the sleep cost per hour (Bourchtein 2019), and bedroom screens cost boys with ADHD no more sleep than other boys (Engelhardt 2013). The misconceptions section sets out the evidence.",
+    src: ["bourchtein2019", "engelhardt2013", "kooij2014", "duquechica2025"] },
+  roomlight: { tag: "No ADHD study found: general figure shown",
+    note: "No study was found that measured room lighting and sleep in ADHD. The light sensitivity reported in ADHD is daytime glare (Kooij & Bijlenga 2014), and the pupil response to dim blue light was weaker, not stronger (Duque-Chica 2025).",
+    src: ["kooij2014", "duquechica2025"] },
+  nicotine: { tag: "No sleep data; use about twice as common",
+    note: "No ADHD-specific sleep data. People who had ADHD as children have about twice the odds of using nicotine and nearly three times the odds of dependence (Lee 2011).",
+    src: ["lee2011"] },
+  irregular: { tag: "More variable in teens; adult studies disagree",
+    note: "Thirteen-year-olds with ADHD had more variable bedtimes, wake times and sleep length (Langberg 2019). Adult studies disagree: students with ADHD were more variable by diary (Marsh 2026), while adults with ADHD were more regular than controls on wrist recordings (Boonstra 2007). No study gives the difference in minutes.",
+    src: ["langberg2019", "marsh2026", "boonstra2007"] },
+  sleepanxiety: { tag: "Same per level; insomnia in 67% against 29%",
+    note: "The cost per level is not known to differ, but far more people are affected: insomnia symptoms in 67% of adults with ADHD against 29% (Brevik 2017), and the full diagnosis in 44% (Fadeuilhe 2021). No trial was found that targeted sleep anxiety in adults with ADHD.",
+    src: ["brevik2017", "fadeuilhe2021"] },
+  cbti: { tag: "Insomnia scores improve; minutes not measured in ADHD",
+    note: "A CBT-I course adapted for adults with ADHD cut insomnia scores by 4.5 points, and by 6.8 at three months, with no control group and no sleep minutes recorded (Jernelöv 2019). In psychiatric outpatients including attention deficit disorder, CBT-I with body-clock therapy improved insomnia scores but not measured or diary sleep against a single sleep-hygiene session (Kragh 2026). In children with ADHD a brief behavioural programme added 11 min, not significant (Hiscock 2015).",
+    src: ["jernelov2019", "kragh2026", "hiscock2015"] },
+  daylight: { tag: "Morning light box moved the clock 31 min; sleep minutes unchanged",
+    note: "Two weeks of a morning light box moved the body clock 31 min earlier and mid-sleep 57 min earlier in adults with ADHD, with no change in sleep time and no control group (Fargason 2017). In the one randomised trial, adding morning light to melatonin moved the clock 30 min further but did not move sleep timing (van Andel 2021, van Andel 2022).",
+    src: ["fargason2017", "vanandel2021", "vanandel2022"] },
+  exercise: { tag: "Feels better; measured sleep unchanged in children's trials",
+    note: "Self-reported sleep improves with exercise in ADHD, mostly in children. Measured sleep length pooled across three children's trials showed no clear change (González-Devesa 2025).",
+    src: ["gonzalez2025"] },
+  whitenoise: { tag: "No sleep data; helps attention tasks in ADHD",
+    note: "No adult study and no trial of steady sound for sleep in ADHD was found; the only report is three children. White and pink noise give a small boost on attention tasks in ADHD and a small loss in people without it, over exposures lasting minutes (Nigg 2024).",
+    src: ["nigg2024"] },
+  melatonin: { tag: "Adults: no gain at 0.5 mg. Higher doses use a children's trial", ev: "Rough",
+    levels: {
+      low: { m: 0, r: [-61, 18], dose: "0.5 mg timed to the body clock, adults with ADHD and a late clock" },
+      med: { m: 15, r: [0, 33], dose: "2–4 mg, scaled between the adult and children's trials" },
+      high: { m: 33, r: [12, 55], dose: "3–6 mg, measured in children with ADHD who struggle to fall asleep" } },
+    note: "Low: in adults with ADHD and a late body clock, 0.5 mg timed three hours before their own melatonin onset moved the clock 88 min earlier, but sleep did not start significantly earlier. The body-clock rule gives up to 18 min, while wrist recordings showed 61 min less sleep in a three-night sample with uneven groups, so the estimate is zero (van Andel 2021, van Andel 2022). High: children with ADHD and long-standing trouble falling asleep gained 33 min against placebo on 3 to 6 mg and fell asleep 37 min earlier (Van der Heijden 2007). No adult trial at this dose was found, so the children's figure is used. Medium is scaled between the two.",
+    src: ["vanandel2021", "vanandel2022", "vanderheijden2007"] }
+};
+/* How much more common some things are with ADHD: [with, without] on a shared scale per unit. */
+const COMMON = [
+  { t: "Insomnia symptoms", who: "Adults", a: 66.8, b: 28.8, max: 100, u: "%", s: "brevik2017" },
+  { t: "Signs of a delayed body clock", who: "Adults", a: 26, b: 2, max: 100, u: "%", s: "bijlenga2013" },
+  { t: "Restless legs most nights", who: "Adults, self-reported", a: 23.6, b: 2, max: 100, u: "%", s: "bjorvatn2017" },
+  { t: "Stayed up all night twice in two weeks", who: "Age 13", a: 14, b: 5, max: 100, u: "%", s: "becker2019" },
+  { t: "Daily screen time", who: "Age 13", a: 177, b: 136, max: 200, u: " min", s: "bourchtein2019" },
+  { t: "Daily video gaming", who: "Age 13", a: 61, b: 31, max: 200, u: " min", s: "bourchtein2019" }
+];
+
 const LOSTMAX = 70, GAINMAX = 48, SPAN = LOSTMAX + GAINMAX;
 const X = v => (v + LOSTMAX) / SPAN * 100; /* signed minutes to % across the plot */
 const GRID = [-70, -60, -50, -40, -30, -20, -10, 0, 10, 20, 30, 40], TICKS = [-60, -40, -20, 0, 20, 40];
 const LNAME = { low: "Low", med: "Medium", high: "High" };
 const byId = Object.fromEntries(FACTORS.map(f => [f.id, f]));
+for (const [id, a] of Object.entries(ADHD)) byId[id].adhd = a;
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const fmt = (f, m) => m === 0 ? "0" : (f.kind === "d" ? "\u2212" : "+") + m;
-const pick = (f, lvl) => f.levels.find(l => l.k === lvl) || f.levels[f.levels.length - 1];
-const levelLabel = (f, l) => f.levels.length === 1 ? "Typical" : LNAME[l.k];
+const rng = r => r[0] < 0 ? "\u2212" + (-r[0]) + " to +" + r[1] : r[0] + "\u2013" + r[1];
+const ramp = (f, l) => "var(--" + (f.kind === "d" ? "lost" : "gain") + "-" + ({ low: 1, med: 2, high: 3 })[l.k] + ")";
 
 let level = "all";
+let adhd = false;
 let night = { screens: "med", bath: "med" };
+
+/* levels as shown in the current view; `g` keeps the general figure on a level the ADHD view changes */
+const adhdLevels = f => f.levels.map(l => f.adhd.levels[l.k] ? Object.assign({}, l, f.adhd.levels[l.k], { g: l.m }) : l);
+const lv = f => adhd && f.adhd && f.adhd.levels ? adhdLevels(f) : f.levels;
+const inView = f => adhd || !f.only;
+const pick = (f, lvl) => { const L = lv(f); return L.find(l => l.k === lvl) || L[L.length - 1]; };
+const levelLabel = (f, l) => f.levels.length === 1 ? "Typical" : LNAME[l.k];
+const moved = l => l.g != null && l.g !== l.m;
 
 /* ---------- chart ---------- */
 function drawAxes() {
@@ -671,15 +945,15 @@ function drawChart() {
   const host = document.querySelector("#panel-all .rows");
   host.textContent = "";
   host.classList.toggle("single", level !== "all");
-  const key = f => level === "all" ? Math.max(...f.levels.map(l => l.m)) : pick(f, level).m;
-  const lost = FACTORS.filter(f => f.kind === "d").sort((a, b) => key(b) - key(a));   /* most lost first */
-  const gain = FACTORS.filter(f => f.kind === "h").sort((a, b) => key(a) - key(b));   /* most gained last */
+  const key = f => level === "all" ? Math.max(...lv(f).map(l => l.m)) : pick(f, level).m;
+  const lost = FACTORS.filter(f => f.kind === "d" && inView(f)).sort((a, b) => key(b) - key(a));   /* most lost first */
+  const gain = FACTORS.filter(f => f.kind === "h" && inView(f)).sort((a, b) => key(a) - key(b));   /* most gained last */
   const zero = X(0);
   for (const [title, list] of [["Disruptors", lost], ["Helpful habits", gain]]) {
     host.append(el("div", "grp-label", title));
     for (const f of list) {
       const isLost = f.kind === "d";
-      const shown = level === "all" ? f.levels : [pick(f, level)];
+      const shown = level === "all" ? lv(f) : [pick(f, level)];
       const row = el("button", "row " + (isLost ? "lost" : "gain")); row.type = "button"; row.dataset.id = f.id;
       const lab = el("span", "lab"); lab.append(el("span", "nm", f.name));
       if (level !== "all") lab.append(el("span", "dose", shown[0].dose));
@@ -690,16 +964,25 @@ function drawChart() {
         const w = l.m / SPAN * 100;
         const bar = el("span", "bar k-" + l.k); bar.style.width = w + "%"; bar.style.left = (isLost ? zero - w : zero) + "%";
         line.append(bar);
+        if (moved(l)) { const t = el("span", "gen-tick"), gw = l.g / SPAN * 100; t.style.left = (isLost ? zero - gw : zero + gw) + "%"; line.append(t); }
         if (l === top) {
           const v = el("span", "val", fmt(f, l.m));
-          if (isLost) v.style.right = "calc(" + (100 - zero + w) + "% + 6px)"; else v.style.left = "calc(" + (zero + w) + "% + 6px)";
+          if (moved(l)) v.append(el("span", "was", " general " + fmt(f, l.g)));
+          const far = Math.max(w, moved(l) ? l.g / SPAN * 100 : 0);
+          if (isLost) v.style.right = "calc(" + (100 - zero + far) + "% + 6px)"; else v.style.left = "calc(" + (zero + far) + "% + 6px)";
           line.append(v);
         }
         track.append(line);
       }
+      const tag = adhd && f.adhd ? f.adhd.tag : "";
+      if (tag) {
+        const n = el("span", "anote" + (f.only || f.adhd.levels ? " chg" : ""), tag);
+        if (isLost) n.style.left = "calc(" + zero + "% + 10px)"; else n.style.right = "calc(" + (100 - zero) + "% + 10px)";
+        track.append(n);
+      }
       const plot = el("span", "plot"); plot.append(track);
       row.append(lab, plot);
-      row.setAttribute("aria-label", f.name + ": " + f.levels.map(l => levelLabel(f, l) + " " + fmt(f, l.m) + " minutes (" + l.dose + ")").join("; ") + ". Show evidence.");
+      row.setAttribute("aria-label", f.name + ": " + lv(f).map(l => levelLabel(f, l) + " " + fmt(f, l.m) + " minutes" + (moved(l) ? ", general figure " + fmt(f, l.g) : "") + " (" + l.dose + ")").join("; ") + "." + (tag ? " With ADHD: " + tag + "." : "") + " Show evidence.");
       row.addEventListener("pointermove", e => showTip(f, e.clientX, e.clientY));
       row.addEventListener("pointerleave", hideTip);
       row.addEventListener("focus", () => { const r = row.getBoundingClientRect(); showTip(f, r.left + Math.min(r.width / 2, 260), r.bottom - 6); });
@@ -713,13 +996,15 @@ const tip = document.getElementById("tip");
 function showTip(f, x, y) {
   tip.textContent = "";
   tip.append(el("b", "t", f.name));
-  for (const l of f.levels) {
+  for (const l of lv(f)) {
     const r = el("div", "tr");
-    const key = el("span", "key"); key.style.background = "var(--" + (f.kind === "d" ? "lost" : "gain") + "-" + ({ low: 1, med: 2, high: 3 })[l.k] + ")";
-    r.append(key, el("span", "tv", fmt(f, l.m) + " min"), el("span", "td", levelLabel(f, l) + ": " + l.dose));
+    const key = el("span", "key"); key.style.background = ramp(f, l);
+    r.append(key, el("span", "tv", fmt(f, l.m) + " min"), el("span", "td", levelLabel(f, l) + ": " + l.dose + (moved(l) ? " (general figure " + fmt(f, l.g) + ")" : "")));
     tip.append(r);
   }
-  tip.append(el("div", "hint", "Evidence: " + f.ev.toLowerCase() + ". Select for sources."));
+  if (adhd && f.adhd && !f.only) tip.append(el("div", "hint", "With ADHD: " + f.adhd.tag + "."));
+  const ev = adhd && f.adhd && f.adhd.ev ? f.adhd.ev : f.ev;
+  tip.append(el("div", "hint", "Evidence: " + ev.toLowerCase() + ". Select for sources."));
   tip.classList.add("on");
   const w = tip.offsetWidth, h = tip.offsetHeight;
   let left = x + 14, top = y + 14;
@@ -738,43 +1023,83 @@ document.querySelectorAll("#lvl-seg button").forEach(b => b.addEventListener("cl
   document.querySelectorAll("#lvl-seg button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
   drawChart(); save();
 }));
+function setWho(on, byUser) {
+  adhd = on;
+  document.body.classList.toggle("adhd", adhd);
+  document.querySelectorAll("#who-seg button").forEach(x => x.setAttribute("aria-pressed", String((x.dataset.who === "adhd") === adhd)));
+  if (byUser && adhd) night.adhdbase = "med";
+  drawChart(); drawBuilder(); syncBuilder();
+}
+document.querySelectorAll("#who-seg button").forEach(b => b.addEventListener("click", () => { setWho(b.dataset.who === "adhd", true); save(); }));
 
 /* ---------- evidence cards ---------- */
+function levelTable(f, levels) {
+  const t = el("table"), hr = el("tr");
+  [["Level", ""], ["Dose", ""], [f.kind === "d" ? "Lost" : "Gained", "num"], ["Range", "num"]].forEach(([h, cl]) => hr.append(el("th", cl, h)));
+  const thead = el("thead"); thead.append(hr); t.append(thead);
+  const tb = el("tbody");
+  levels.forEach(l => {
+    const tr = el("tr"), c = el("td");
+    const sw = el("span", "sw"); sw.style.background = ramp(f, l);
+    c.append(sw, document.createTextNode(levelLabel(f, l)));
+    tr.append(c, el("td", null, l.dose), el("td", "num", fmt(f, l.m) + " min"), el("td", "num", rng(l.r)));
+    tb.append(tr);
+  });
+  t.append(tb); return t;
+}
+function sourceList(keys) {
+  const ul = el("ul");
+  keys.forEach(s => { const li = el("li"), a = el("a", null, SRC[s][0]); a.href = SRC[s][1]; a.target = "_blank"; a.rel = "noopener"; li.append(a); ul.append(li); });
+  return ul;
+}
 function drawCards() {
   for (const kind of ["d", "h"]) {
     const host = document.getElementById("cards-" + kind);
     FACTORS.filter(f => f.kind === kind).sort((a, b) => Math.max(...b.levels.map(l => l.m)) - Math.max(...a.levels.map(l => l.m))).forEach(f => {
       const c = el("article", "card ev"); c.id = "ev-" + f.id;
       c.append(el("h3", null, f.name));
-      const meta = el("p", "meta"); meta.append(el("span", null, f.group), el("span", "pill", "Evidence: " + f.ev.toLowerCase())); c.append(meta);
-      const t = el("table"), hr = el("tr");
-      [["Level", ""], ["Dose", ""], [f.kind === "d" ? "Lost" : "Gained", "num"], ["Range", "num"]].forEach(([h, cl]) => hr.append(el("th", cl, h)));
-      const thead = el("thead"); thead.append(hr); t.append(thead);
-      const tb = el("tbody");
-      f.levels.forEach(l => {
-        const tr = el("tr"), lv = el("td");
-        const sw = el("span", "sw"); sw.style.background = "var(--" + (f.kind === "d" ? "lost" : "gain") + "-" + ({ low: 1, med: 2, high: 3 })[l.k] + ")";
-        lv.append(sw, document.createTextNode(levelLabel(f, l)));
-        tr.append(lv, el("td", null, l.dose), el("td", "num", fmt(f, l.m) + " min"), el("td", "num", l.r[0] + "\u2013" + l.r[1]));
-        tb.append(tr);
-      });
-      t.append(tb); c.append(t);
-      c.append(el("p", "how", f.how));
-      const ul = el("ul");
-      f.src.forEach(s => { const li = el("li"), a = el("a", null, SRC[s][0]); a.href = SRC[s][1]; a.target = "_blank"; a.rel = "noopener"; li.append(a); ul.append(li); });
-      c.append(ul); host.append(c);
+      const meta = el("p", "meta"); meta.append(el("span", null, f.group), el("span", "pill", "Evidence: " + f.ev.toLowerCase()));
+      if (f.only) meta.append(el("span", "pill", "ADHD view only"));
+      c.append(meta, levelTable(f, f.levels), el("p", "how", f.how), sourceList(f.src));
+      if (f.adhd && !f.only) {
+        const b = el("div", "adhd-b");
+        b.append(el("h4", null, "With ADHD" + (f.adhd.levels ? ": figures change" : "")));
+        if (f.adhd.levels) b.append(levelTable(f, adhdLevels(f)));
+        b.append(el("p", "how", f.adhd.note), sourceList(f.adhd.src));
+        c.append(b);
+      }
+      host.append(c);
     });
   }
+}
+
+/* ---------- with ADHD against without ---------- */
+function drawPairs() {
+  const host = document.getElementById("pairs");
+  COMMON.forEach(d => {
+    const row = el("div", "pair"), pl = el("div", "pl", d.t), sub = el("span", null, d.who + " \u00b7 ");
+    const a = el("a", null, SRC[d.s][0].split(",")[0]); a.href = SRC[d.s][1]; a.target = "_blank"; a.rel = "noopener"; sub.append(a); pl.append(sub);
+    const pb = el("div", "pb");
+    [["a", d.a, "with ADHD"], ["b", d.b, "without"]].forEach(([cls, v, word]) => {
+      const bar = el("div", "pbar " + cls), fill = el("i"), w = v / d.max * 78;
+      fill.style.width = w + "%";
+      const val = el("b", null, Math.round(v) + d.u); val.style.left = "calc(" + w + "% + 6px)";
+      bar.setAttribute("role", "img"); bar.setAttribute("aria-label", d.t + ", " + word + ": " + Math.round(v) + d.u);
+      bar.append(fill, val); pb.append(bar);
+    });
+    row.append(pl, pb); host.append(row);
+  });
 }
 
 /* ---------- night builder ---------- */
 function drawBuilder() {
   for (const kind of ["d", "h"]) {
     const host = document.getElementById("b-" + kind);
-    FACTORS.filter(f => f.kind === kind).forEach(f => {
+    host.querySelectorAll(".brow").forEach(n => n.remove());
+    FACTORS.filter(f => f.kind === kind && inView(f)).sort((a, b) => (b.only ? 1 : 0) - (a.only ? 1 : 0)).forEach(f => {
       const row = el("div", "brow"); row.append(el("span", "bn", f.name));
       const seg = el("span", "seg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", f.name);
-      const opts = [{ k: "", t: "None", title: "Not part of this night" }].concat(f.levels.map(l => ({ k: l.k, t: fmt(f, l.m), title: levelLabel(f, l) + ": " + l.dose })));
+      const opts = [{ k: "", t: "None", title: "Not part of this night" }].concat(lv(f).map(l => ({ k: l.k, t: fmt(f, l.m), title: levelLabel(f, l) + ": " + l.dose })));
       opts.forEach(o => {
         const b = el("button", null, o.t); b.type = "button"; b.title = o.title; b.dataset.f = f.id; b.dataset.k = o.k;
         b.setAttribute("aria-label", f.name + ", " + o.title + (o.k ? ", " + o.t + " minutes" : ""));
@@ -788,7 +1113,7 @@ function drawBuilder() {
 function syncBuilder() {
   document.querySelectorAll(".brow button").forEach(b => b.setAttribute("aria-pressed", String((night[b.dataset.f] || "") === b.dataset.k)));
   let lost = 0, gained = 0;
-  for (const [id, k] of Object.entries(night)) { const f = byId[id]; if (!f) continue; const l = f.levels.find(x => x.k === k); if (!l) continue; if (f.kind === "d") lost += l.m; else gained += l.m; }
+  for (const [id, k] of Object.entries(night)) { const f = byId[id]; if (!f || !inView(f)) continue; const l = lv(f).find(x => x.k === k); if (!l) continue; if (f.kind === "d") lost += l.m; else gained += l.m; }
   const net = gained - lost;
   document.getElementById("net-big").textContent = (net === 0 ? "0" : (net < 0 ? "\u2212" : "+") + Math.abs(net)) + " min";
   document.getElementById("net-word").textContent = Math.abs(net) <= 5 ? "About a normal night." : net < 0 ? "Worse than a normal night." : "Better than a normal night.";
@@ -797,16 +1122,16 @@ function syncBuilder() {
 document.getElementById("net-clear").addEventListener("click", () => { night = {}; syncBuilder(); save(); });
 
 /* ---------- state across republish ---------- */
-function save() { try { window.claude?.hot?.snapshot(() => ({ level, night })); } catch (e) {} }
+function save() { try { window.claude?.hot?.snapshot(() => ({ level, night, adhd })); } catch (e) {} }
 function start(d) {
   if (d && d.night && typeof d.night === "object") night = d.night;
   if (d && ["all", "low", "med", "high"].includes(d.level)) {
     level = d.level;
     document.querySelectorAll("#lvl-seg button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.lvl === level)));
   }
-  drawChart(); syncBuilder(); save();
+  setWho(!!(d && d.adhd === true), false); save();
 }
-drawAxes(); drawCards(); drawBuilder();
+drawAxes(); drawCards(); drawPairs();
 if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
 </script>
 </body>
